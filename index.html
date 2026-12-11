@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- Métadonnées PWA pour iPhone / Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MorningFlow" />
+  <meta name="theme-color" content="#0B0F1A" />
+  <title>MorningFlow — Ta Morning Routine</title>
+
+  <!-- Icône SVG intégrée pour l'écran d'accueil iOS -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238B5CF6'/%3E%3Cstop offset='100%25' stop-color='%233B82F6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%230B0F1A'/%3E%3Ccircle cx='256' cy='256' r='160' fill='url(%23g)' opacity='0.22'/%3E%3Ccircle cx='256' cy='256' r='115' fill='url(%23g)'/%3E%3Cpath d='M256 175v81l54 32' stroke='%23F8FAFC' stroke-width='26' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            night: {
+              bg: '#0B0F1A',
+              card: '#131A2B',
+              cardHover: '#192238',
+              border: '#232D47',
+            },
+            flow: {
+              purple: '#8B5CF6',
+              violet: '#A855F7',
+              blue: '#3B82F6',
+              sky: '#38BDF8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Gestion des Safe Areas iOS et comportements tactiles natifs */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    .pt-safe {
+      padding-top: max(1rem, var(--sat));
+    }
+
+    .pb-safe {
+      padding-bottom: max(0.75rem, var(--sab));
+    }
+
+    .pb-nav-safe {
+      padding-bottom: calc(5.75rem + var(--sab));
+    }
+
+    /* Masquer les barres de défilement horizontales tout en gardant le scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animations douces */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(139, 92, 246, 0.25); }
+      50% { box-shadow: 0 0 38px rgba(56, 189, 248, 0.4); }
+    }
+    .glow-active {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    /* Animation du cercle de minuteur SVG */
+    .timer-ring-circle {
+      transition: stroke-dashoffset 0.35s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-night-bg dark:text-[#F8FAFC] font-sans antialiased transition-colors duration-300">
+
+  <!-- Conteneur Principal Mobile-First -->
+  <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col relative">
+    
+    <!-- Barre de progression globale sticky en haut -->
+    <div id="top-progress-container" class="sticky top-0 z-30 bg-white/85 dark:bg-night-bg/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-night-border pt-safe transition-colors">
+      <div class="px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-flow-purple to-flow-blue flex items-center justify-center shadow-md shadow-flow-purple/25">
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+            </svg>
+          </div>
+          <span class="font-extrabold tracking-tight text-base bg-gradient-to-r from-flow-violet via-flow-purple to-flow-sky bg-clip-text text-transparent">MorningFlow</span>
+        </div>
+
+        <!-- Badge Streak rapide -->
+        <button onclick="switchTab('stats')" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-night-card border border-slate-200 dark:border-night-border active:scale-95 transition">
+          <span class="text-sm">🔥</span>
+          <span id="header-streak-count" class="text-xs font-bold text-slate-800 dark:text-[#F8FAFC]">0 j</span>
+        </button>
+      </div>
+      <!-- Jauge de progression globale -->
+      <div class="w-full h-1.5 bg-slate-200 dark:bg-night-card overflow-hidden">
+        <div id="global-progress-bar" class="h-full bg-gradient-to-r from-flow-purple via-flow-violet to-flow-sky transition-all duration-500 ease-out" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Zone de contenu dynamique des onglets -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-nav-safe overflow-x-hidden">
+      <!-- Injecté par JavaScript -->
+    </main>
+
+    <!-- Barre de navigation inférieure (4 onglets) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-night-card/90 backdrop-blur-xl border-t border-slate-200 dark:border-night-border pb-safe">
+      <div class="max-w-lg mx-auto grid grid-cols-4 h-16 px-2">
+        <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Aujourd'hui</span>
+        </button>
+
+        <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Planifier</span>
+        </button>
+
+        <button onclick="switchTab('templates')" id="nav-templates" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          <span class="text-[11px] font-semibold">Modèles</span>
+        </button>
+
+        <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Suivi & Réglages</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modale / Bottom Sheet universelle (Édition modèle, Étape, Confirmation, etc.) -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+      <div id="modal-box" class="w-full max-w-lg bg-white dark:bg-night-card border-t sm:border border-slate-200 dark:border-night-border rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
+        <!-- Contenu de la modale injecté par JS -->
+      </div>
+    </div>
+
+    <!-- Toast de notification interne (remplace alert()) -->
+    <div id="toast-container" class="fixed top-16 left-4 right-4 z-50 flex flex-col items-center pointer-events-none gap-2"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CONFIGURATION & ÉTAT GLOBAL DE L'APPLICATION
+       ========================================================================== */
+    const STORAGE_KEY = 'morningflow_data_v1';
+
+    // Palettes d'emojis pratiques pour une morning routine
+    const EMOJI_PRESETS = [
+      '💧', '⏰', '🛏️', '🧘', '🚿', '🪥', '☕', '🍵', '🥣', '🍳',
+      '💊', '🏃', '🏋️', '📖', '✍️', '🎧', '🧴', '👕', '🎒', '☀️',
+      '🌿', '🧠', '📵', '🐕', '🧹', '💼', '🎯', '✨'
+    ];
+
+    const DAYS_FR = [
+      { id: 1, short: 'Lun', full: 'Lundi' },
+      { id: 2, short: 'Mar', full: 'Mardi' },
+      { id: 3, short: 'Mer', full: 'Mercredi' },
+      { id: 4, short: 'Jeu', full: 'Jeudi' },
+      { id: 5, short: 'Ven', full: 'Vendredi' },
+      { id: 6, short: 'Sam', full: 'Samedi' },
+      { id: 0, short: 'Dim', full: 'Dimanche' }
+    ];
+
+    // Modèles réalistes pré-remplis au premier lancement
+    function getDefaultTemplates() {
+      return [
+        {
+          id: 'tpl_active',
+          name: 'Journée Active',
+          icon: '⚡',
+          color: 'from-flow-purple to-flow-blue',
+          steps: [
+            { id: 's1', emoji: '💧', title: 'Grand verre d’eau fraîche', durationSec: 60, note: 'Réhydrater le corps dès le saut du lit.' },
+            { id: 's2', emoji: '🛏️', title: 'Aérer la chambre & faire le lit', durationSec: 120, note: 'Ouvrir les volets pour la lumière naturelle.' },
+            { id: 's3', emoji: '🧘', title: 'Étirements & mobilité', durationSec: 300, note: 'Nuque, dos, épaules en douceur.' },
+            { id: 's4', emoji: '🚿', title: 'Douche & soin visage', durationSec: 480, note: 'Terminer par 15 sec d’eau fraîche.' },
+            { id: 's5', emoji: '🪥', title: 'Brossage de dents', durationSec: 120, note: '' },
+            { id: 's6', emoji: '☕', title: 'Café / Petit-déjeuner protéiné', durationSec: 600, note: 'Sans écran si possible.' },
+            { id: 's7', emoji: '🎯', title: 'Revoir les 3 priorités du jour', durationSec: 180, note: 'Vérifier l’agenda et préparer le sac.' }
+          ]
+        },
+        {
+          id: 'tpl_remote',
+          name: 'Télétravail Zen',
+          icon: '🏡',
+          color: 'from-flow-violet to-flow-sky',
+          steps: [
+            { id: 'r1', emoji: '💧', title: 'Verre d’eau citronnée', durationSec: 60, note: '' },
+            { id: 'r2', emoji: '📵', title: '15 min sans téléphone', durationSec: 900, note: 'Laisser l’esprit émerger calmement.' },
+            { id: 'r3', emoji: '✍️', title: 'Journaling / Gratitude rapide', durationSec: 300, note: 'Noter une intention positive pour la journée.' },
+            { id: 'r4', emoji: '🚿', title: 'Douche & tenue confortable', durationSec: 420, note: 'S’habiller pour marquer le début de journée.' },
+            { id: 'r5', emoji: '🍵', title: 'Thé matcha & petit-déjeuner', durationSec: 600, note: '' },
+            { id: 'r6', emoji: '💻', title: 'Installer l’espace de travail', durationSec: 180, note: 'Ranger le bureau et ouvrir ses outils.' }
+          ]
+        },
+        {
+          id: 'tpl_weekend',
+          name: 'Week-end Doux',
+          icon: '🌿',
+          color: 'from-flow-blue to-flow-sky',
+          steps: [
+            { id: 'w1', emoji: '💧', title: 'Grand verre d’eau', durationSec: 60, note: '' },
+            { id: 'w2', emoji: '☀️', title: 'Ouvrir les fenêtres & respirer', durationSec: 180, note: 'Profiter du calme du matin.' },
+            { id: 'w3', emoji: '📖', title: 'Lecture tranquille', durationSec: 900, note: 'Quelques chapitres sans regarder l’heure.' },
+            { id: 'w4', emoji: '🥞', title: 'Brunch / Petit-déjeuner plaisir', durationSec: 1200, note: '' },
+            { id: 'w5', emoji: '🪥', title: 'Préparation & soin', durationSec: 480, note: '' }
+          ]
+        }
+      ];
+    }
+
+    // État global persisté
+    let state = {
+      theme: 'dark', // 'dark' | 'light'
+      activeTab: 'today', // 'today' | 'plan' | 'templates' | 'stats'
+      executionMode: 'free', // 'free' | 'guided'
+      guidedStepIndex: 0,
+      selectedPlanDate: getTodayStr(),
+      calendarMonthOffset: 0,
+      templates: [],
+      // Répétitions par jour de la semaine (0=Dim .. 6=Sam) -> templateId
+      weeklySchedule: {
+        1: 'tpl_active',
+        2: 'tpl_active',
+        3: 'tpl_active',
+        4: 'tpl_active',
+        5: 'tpl_active',
+        6: 'tpl_weekend',
+        0: 'tpl_weekend'
+      },
+      // Surcharges par date 'YYYY-MM-DD' -> { templateId, customName, steps: [...] }
+      dayOverrides: {},
+      // Historique d'exécution par date 'YYYY-MM-DD' -> { completedStepIds: [], finishedAt: null, elapsedSec: 0, totalSteps: 0 }
+      history: {},
+      settings: {
+        soundEnabled: true,
+        notificationsEnabled: false
+      }
+    };
+
+    // État éphémère du minuteur (non sauvegardé en boucle chaque seconde)
+    let timerState = {
+      stepId: null,
+      remainingSec: 0,
+      totalSec: 0,
+      isRunning: false,
+      intervalId: null,
+      sessionElapsedSec: 0
+    };
+
+    /* ==========================================================================
+       2. UTILITAIRES DE DATES, FORMATAGE & PERSISTANCE
+       ========================================================================== */
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayStr() {
+      return formatDateStr(new Date());
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return formatDateStr(dt);
+    }
+
+    function parseDateLocal(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatHumanDate(dateStr) {
+      const dt = parseDateLocal(dateStr);
+      const options = { weekday: 'long', day: 'numeric', month: 'long' };
+      const str = dt.toLocaleDateString('fr-FR', options);
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function formatDurationShort(sec) {
+      if (!sec || sec <= 0) return '0 min';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s}s`;
+      if (s === 0) return `${m} min`;
+      return `${m}m ${s}s`;
+    }
+
+    function formatTimerDisplay(sec) {
+      const safeSec = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(safeSec / 60)).padStart(2, '0');
+      const s = String(safeSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+        } else {
+          state.templates = getDefaultTemplates();
+        }
+        if (!state.templates || state.templates.length === 0) {
+          state.templates = getDefaultTemplates();
+        }
+        // Toujours s'assurer que la date de planification par défaut est cohérente au chargement
+        if (!state.selectedPlanDate) {
+          state.selectedPlanDate = getTodayStr();
+        }
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+        state.templates = getDefaultTemplates();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+        showToast('Erreur de sauvegarde locale', 'error');
+      }
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#0B0F1A');
+      } else {
+        html.classList.remove('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#F8FAFC');
+      }
+    }
+
+    /* ==========================================================================
+       3. AUDIO (CARILLON DOUX WEB AUDIO API) & NOTIFICATIONS SYSTÈME
+       ========================================================================== */
+    function playGentleChime() {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Accord harmonieux doux (Do5 - Mi5 - Sol5 - Si5)
+        const frequencies = [523.25, 659.25, 783.99, 987.77];
+        frequencies.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.12 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 1.1);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 1.15);
+        });
+      } catch (e) {
+        console.warn('Audio non disponible:', e);
+      }
+    }
+
+    function triggerSystemNotification(title, body) {
+      if (!state.settings.notificationsEnabled) return;
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        try {
+          new Notification(title, {
+            body: body,
+            silent: true
+          });
+        } catch (e) {
+          console.warn('Notification non supportée dans ce contexte:', e);
+        }
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'success'
+          ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white'
+          : 'bg-slate-800 dark:bg-night-card text-white border border-slate-700 dark:border-night-border';
+
+      toast.className = `${colors} px-4 py-2.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 animate-pop pointer-events-auto max-w-sm`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    /* ==========================================================================
+       4. RÉSOLUTION DE LA ROUTINE D'UN JOUR & CALCUL DES STREAKS
+       ========================================================================== */
+    function getRoutineForDate(dateStr) {
+      // 1. Vérifier s'il existe une configuration spécifique pour ce jour
+      if (state.dayOverrides[dateStr]) {
+        const ov = state.dayOverrides[dateStr];
+        const baseTpl = state.templates.find(t => t.id === ov.templateId);
+        return {
+          source: 'override',
+          templateId: ov.templateId || null,
+          name: ov.customName || (baseTpl ? `${baseTpl.name} (Ajusté)` : 'Routine personnalisée'),
+          icon: ov.icon || (baseTpl ? baseTpl.icon : '✨'),
+          steps: JSON.parse(JSON.stringify(ov.steps || []))
+        };
+      }
+
+      // 2. Sinon regarder la répétition hebdomadaire pour ce jour de la semaine
+      const dt = parseDateLocal(dateStr);
+      const dayOfWeek = dt.getDay();
+      const scheduledTplId = state.weeklySchedule[dayOfWeek];
+      const tpl = state.templates.find(t => t.id === scheduledTplId) || state.templates[0];
+
+      if (tpl) {
+        return {
+          source: 'weekly',
+          templateId: tpl.id,
+          name: tpl.name,
+          icon: tpl.icon,
+          steps: JSON.parse(JSON.stringify(tpl.steps))
+        };
+      }
+
+      return {
+        source: 'empty',
+        templateId: null,
+        name: 'Aucune routine',
+        icon: '☀️',
+        steps: []
+      };
+    }
+
+    function getDayProgress(dateStr) {
+      const routine = getRoutineForDate(dateStr);
+      const record = state.history[dateStr] || { completedStepIds: [], finishedAt: null, elapsedSec: 0 };
+      const validIds = new Set(routine.steps.map(s => s.id));
+      const completedIds = (record.completedStepIds || []).filter(id => validIds.has(id));
+      const total = routine.steps.length;
+      const completed = completedIds.length;
+      const isAllDone = total > 0 && completed >= total;
+
+      return {
+        routine,
+        record,
+        completedIds,
+        total,
+        completed,
+        isAllDone,
+        percent: total > 0 ? Math.round((completed / total) * 100) : 0
+      };
+    }
+
+    function calculateStreaks() {
+      const todayStr = getTodayStr();
+      let currentStreak = 0;
+      let checkDate = todayStr;
+
+      // Si aujourd'hui n'est pas encore fini, on vérifie à partir d'hier pour ne pas casser la série en cours de matinée
+      if (!getDayProgress(todayStr).isAllDone) {
+        checkDate = addDays(todayStr, -1);
+      }
+
+      while (true) {
+        const prog = getDayProgress(checkDate);
+        if (prog.isAllDone) {
+          currentStreak++;
+          checkDate = addDays(checkDate, -1);
+        } else {
+          break;
+        }
+        if (currentStreak > 3650) break; // Garde-fou
+      }
+
+      // Calcul du record historique et du taux sur 30 jours
+      let bestStreak = currentStreak;
+      let tempStreak = 0;
+      let completedLast30 = 0;
+
+      // Trier les dates de l'historique + les 90 derniers jours
+      for (let i = 89; i >= 0; i--) {
+        const dStr = addDays(todayStr, -i);
+        const prog = getDayProgress(dStr);
+        if (prog.isAllDone) {
+          tempStreak++;
+          if (tempStreak > bestStreak) bestStreak = tempStreak;
+          if (i < 30) completedLast30++;
+        } else {
+          // Ne pas casser la série si c'est aujourd'hui et pas encore terminé
+          if (dStr !== todayStr) {
+            tempStreak = 0;
+          }
+        }
+      }
+
+      const rate30 = Math.round((completedLast30 / 30) * 100);
+      return { currentStreak, bestStreak, rate30, completedLast30 };
+    }
+
+    /* ==========================================================================
+       5. GESTION DU MINUTEUR INTERACTIF
+       ========================================================================== */
+    function initTimerForStep(step, autoStart = false) {
+      if (!step) return;
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      timerState.stepId = step.id;
+      timerState.totalSec = step.durationSec || 60;
+      timerState.remainingSec = step.durationSec || 60;
+      timerState.isRunning = false;
+
+      if (autoStart) {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (timerState.isRunning) return;
+      if (timerState.remainingSec <= 0) {
+        timerState.remainingSec = timerState.totalSec || 60;
+      }
+      timerState.isRunning = true;
+      timerState.intervalId = setInterval(() => {
+        if (timerState.remainingSec > 0) {
+          timerState.remainingSec--;
+          timerState.sessionElapsedSec++;
+          updateTimerDOM();
+        } else {
+          pauseTimer();
+          playGentleChime();
+          const todayProg = getDayProgress(getTodayStr());
+          const step = todayProg.routine.steps.find(s => s.id === timerState.stepId);
+          const stepTitle = step ? step.title : 'Étape terminée';
+          showToast(`⏰ Temps écoulé : ${stepTitle}`, 'success');
+          triggerSystemNotification('MorningFlow — Étape terminée', `${stepTitle} est terminé. Passe à l’étape suivante !`);
+          updateTimerDOM();
+        }
+      }, 1000);
+      render();
+    }
+
+    function pauseTimer() {
+      timerState.isRunning = false;
+      if (timerState.intervalId) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      render();
+    }
+
+    function toggleTimer() {
+      if (timerState.isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function addOneMinuteToTimer() {
+      timerState.remainingSec += 60;
+      timerState.totalSec += 60;
+      updateTimerDOM();
+      showToast('+1 minute ajoutée');
+    }
+
+    function resetCurrentTimer() {
+      pauseTimer();
+      const todayProg = getDayProgress(getTodayStr());
+      const step = todayProg.routine.steps.find(s => s.id === timerState.stepId);
+      const baseSec = step ? step.durationSec : 60;
+      timerState.totalSec = baseSec;
+      timerState.remainingSec = baseSec;
+      render();
+    }
+
+    // Mise à jour fluide du DOM du minuteur sans re-rendre toute la page chaque seconde
+    function updateTimerDOM() {
+      const displayEl = document.getElementById('guided-timer-text');
+      const ringEl = document.getElementById('guided-timer-ring');
+      const miniBadgeEl = document.getElementById('free-active-timer-text');
+
+      if (displayEl) {
+        displayEl.textContent = formatTimerDisplay(timerState.remainingSec);
+      }
+      if (miniBadgeEl) {
+        miniBadgeEl.textContent = formatTimerDisplay(timerState.remainingSec);
+      }
+      if (ringEl) {
+        const radius = 92;
+        const circumference = 2 * Math.PI * radius;
+        const ratio = timerState.totalSec > 0 ? (timerState.remainingSec / timerState.totalSec) : 0;
+        const offset = circumference * (1 - Math.max(0, Math.min(1, ratio)));
+        ringEl.style.strokeDashoffset = offset;
+      }
+    }
+
+    /* ==========================================================================
+       6. ACTIONS MÉTIER (COCHER ÉTAPE, MODE GUIDÉ, PLANIFICATION, MODÈLES)
+       ========================================================================== */
+    function toggleStepCompletion(stepId) {
+      const todayStr = getTodayStr();
+      const prog = getDayProgress(todayStr);
+      if (!state.history[todayStr]) {
+        state.history[todayStr] = { completedStepIds: [], finishedAt: null, elapsedSec: 0 };
+      }
+
+      const list = state.history[todayStr].completedStepIds;
+      const idx = list.indexOf(stepId);
+      if (idx > -1) {
+        list.splice(idx, 1);
+        state.history[todayStr].finishedAt = null;
+      } else {
+        list.push(stepId);
+        // Vérifier si toute la routine est maintenant terminée
+        const newProg = getDayProgress(todayStr);
+        if (newProg.isAllDone) {
+          state.history[todayStr].finishedAt = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+          state.history[todayStr].elapsedSec = timerState.sessionElapsedSec;
+          pauseTimer();
+          playGentleChime();
+          triggerSystemNotification('MorningFlow — Routine complétée !', 'Bravo ! Toutes les étapes de ta morning routine sont validées.');
+        }
+      }
+
+      saveState();
+      render();
+    }
+
+    function completeAndNextGuided() {
+      const todayStr = getTodayStr();
+      const prog = getDayProgress(todayStr);
+      const steps = prog.routine.steps;
+      if (!steps.length) return;
+
+      const currentStep = steps[state.guidedStepIndex];
+      if (!currentStep) return;
+
+      // Marquer l'étape comme validée si pas encore fait
+      if (!prog.completedIds.includes(currentStep.id)) {
+        if (!state.history[todayStr]) {
+          state.history[todayStr] = { completedStepIds: [], finishedAt: null, elapsedSec: 0 };
+        }
+        state.history[todayStr].completedStepIds.push(currentStep.id);
+      }
+
+      pauseTimer();
+
+      const updatedProg = getDayProgress(todayStr);
+      if (updatedProg.isAllDone) {
+        state.history[todayStr].finishedAt = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        state.history[todayStr].elapsedSec = timerState.sessionElapsedSec;
+        playGentleChime();
+        saveState();
+        render();
+        return;
+      }
+
+      // Chercher la prochaine étape non cochée, ou avancer de 1
+      let nextIdx = steps.findIndex((s, i) => i > state.guidedStepIndex && !updatedProg.completedIds.includes(s.id));
+      if (nextIdx === -1) {
+        nextIdx = steps.findIndex(s => !updatedProg.completedIds.includes(s.id));
+      }
+      if (nextIdx !== -1) {
+        state.guidedStepIndex = nextIdx;
+        initTimerForStep(steps[nextIdx], false);
+        triggerSystemNotification('Étape suivante', `${steps[nextIdx].emoji} ${steps[nextIdx].title}`);
+      }
+
+      saveState();
+      render();
+    }
+
+    function skipGuidedStep() {
+      const prog = getDayProgress(getTodayStr());
+      const steps = prog.routine.steps;
+      if (steps.length <= 1) return;
+      pauseTimer();
+      state.guidedStepIndex = (state.guidedStepIndex + 1) % steps.length;
+      initTimerForStep(steps[state.guidedStepIndex], false);
+      render();
+    }
+
+    function prevGuidedStep() {
+      const prog = getDayProgress(getTodayStr());
+      const steps = prog.routine.steps;
+      if (steps.length <= 1) return;
+      pauseTimer();
+      state.guidedStepIndex = (state.guidedStepIndex - 1 + steps.length) % steps.length;
+      initTimerForStep(steps[state.guidedStepIndex], false);
+      render();
+    }
+
+    function launchQuickTimerInFreeMode(stepId) {
+      const prog = getDayProgress(getTodayStr());
+      const stepIdx = prog.routine.steps.findIndex(s => s.id === stepId);
+      if (stepIdx === -1) return;
+      const step = prog.routine.steps[stepIdx];
+      state.guidedStepIndex = stepIdx;
+      initTimerForStep(step, true);
+      showToast(`⏱️ Minuteur lancé : ${step.title}`);
+      render();
+    }
+
+    function resetTodayRoutine() {
+      openConfirmModal(
+        'Réinitialiser aujourd’hui ?',
+        'Toutes les cases cochées de ta routine du jour seront décochées.',
+        () => {
+          const todayStr = getTodayStr();
+          delete state.history[todayStr];
+          state.guidedStepIndex = 0;
+          timerState.sessionElapsedSec = 0;
+          pauseTimer();
+          const prog = getDayProgress(todayStr);
+          if (prog.routine.steps.length > 0) {
+            initTimerForStep(prog.routine.steps[0], false);
+          }
+          saveState();
+          render();
+          showToast('Routine du jour réinitialisée');
+        }
+      );
+    }
+
+    /* ==========================================================================
+       7. RENDU DES 4 ONGLETS PRINCIPAUX
+       ========================================================================== */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavigationUI() {
+      const tabs = ['today', 'plan', 'templates', 'stats'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`nav-${t}`);
+        if (!el) return;
+        if (state.activeTab === t) {
+          el.className = 'nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl text-flow-purple dark:text-flow-sky bg-flow-purple/10 dark:bg-flow-purple/15 font-bold transition';
+        } else {
+          el.className = 'nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-white transition';
+        }
+      });
+
+      const streaks = calculateStreaks();
+      const streakBadge = document.getElementById('header-streak-count');
+      if (streakBadge) {
+        streakBadge.textContent = `${streaks.currentStreak} j`;
+      }
+
+      const todayProg = getDayProgress(getTodayStr());
+      const bar = document.getElementById('global-progress-bar');
+      if (bar) {
+        bar.style.width = `${todayProg.percent}%`;
+      }
+    }
+
+    function render() {
+      applyTheme();
+      updateNavigationUI();
+      const main = document.getElementById('main-content');
+
+      switch (state.activeTab) {
+        case 'today':
+          main.innerHTML = renderTodayTab();
+          break;
+        case 'plan':
+          main.innerHTML = renderPlanTab();
+          break;
+        case 'templates':
+          main.innerHTML = renderTemplatesTab();
+          break;
+        case 'stats':
+          main.innerHTML = renderStatsTab();
+          break;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       ONGLET 1 : AUJOURD'HUI
+       -------------------------------------------------------------------------- */
+    function renderTodayTab() {
+      const todayStr = getTodayStr();
+      const prog = getDayProgress(todayStr);
+      const { routine, completedIds, total, completed, isAllDone, percent } = prog;
+
+      // Calcul de la durée restante et de l'heure de fin estimée
+      const remainingSteps = routine.steps.filter(s => !completedIds.includes(s.id));
+      const remainingSec = remainingSteps.reduce((acc, s) => acc + (s.durationSec || 0), 0);
+      const now = new Date();
+      const endTime = new Date(now.getTime() + remainingSec * 1000);
+      const endTimeStr = endTime.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+      // Synchroniser l'index guidé si hors limites
+      if (state.guidedStepIndex >= routine.steps.length) {
+        state.guidedStepIndex = 0;
+      }
+      if (routine.steps.length > 0 && !timerState.stepId) {
+        initTimerForStep(routine.steps[state.guidedStepIndex], false);
+      }
+
+      let html = `
+        <!-- En-tête du jour -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-flow-purple dark:text-flow-sky">${formatHumanDate(todayStr)}</span>
+            <button onclick="switchTab('plan')" class="text-xs font-medium text-slate-500 dark:text-[#94A3B8] hover:text-flow-purple dark:hover:text-flow-sky flex items-center gap-1">
+              <span>Changer</span>
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
+              <span>${routine.icon}</span>
+              <span class="truncate">${escapeHtml(routine.name)}</span>
+            </h1>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-flow-purple/15 text-flow-purple dark:text-flow-violet shrink-0">
+              ${completed}/${total}
+            </span>
+          </div>
+        </div>
+
+        <!-- Carte récapitulative temps & heure de fin -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8] mb-0.5">Temps restant</div>
+            <div class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>⏳</span>
+              <span>${isAllDone ? 'Terminé !' : formatDurationShort(remainingSec)}</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8] mb-0.5">Fin estimée</div>
+            <div class="text-lg font-extrabold bg-gradient-to-r from-flow-purple to-flow-sky bg-clip-text text-transparent flex items-center gap-1.5">
+              <span>🏁</span>
+              <span>${isAllDone ? (prog.record.finishedAt || endTimeStr) : endTimeStr}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sélecteur Mode Libre / Mode Guidé -->
+        <div class="p-1 rounded-2xl bg-slate-200/80 dark:bg-night-card border border-slate-200 dark:border-night-border grid grid-cols-2 gap-1 mb-5">
+          <button onclick="setExecutionMode('free')" class="py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition ${state.executionMode === 'free' ? 'bg-white dark:bg-gradient-to-r dark:from-flow-purple dark:to-flow-blue text-slate-900 dark:text-white shadow-md' : 'text-slate-600 dark:text-[#94A3B8]'}">
+            <span>📋</span>
+            <span>Mode Libre</span>
+          </button>
+          <button onclick="setExecutionMode('guided')" class="py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition ${state.executionMode === 'guided' ? 'bg-white dark:bg-gradient-to-r dark:from-flow-purple dark:to-flow-blue text-slate-900 dark:text-white shadow-md' : 'text-slate-600 dark:text-[#94A3B8]'}">
+            <span>🎯</span>
+            <span>Mode Guidé</span>
+          </button>
+        </div>
+      `;
+
+      // Écran de félicitations si 100% complété
+      if (isAllDone) {
+        const streaks = calculateStreaks();
+        html += `
+          <div class="p-6 rounded-3xl bg-gradient-to-br from-flow-purple/20 via-night-card to-flow-blue/20 border border-flow-purple/40 text-center shadow-xl animate-pop mb-5 glow-active">
+            <div class="text-5xl mb-3">🎉</div>
+            <h2 class="text-2xl font-extrabold mb-1 bg-gradient-to-r from-flow-violet to-flow-sky bg-clip-text text-transparent">Morning Routine Validée !</h2>
+            <p class="text-sm text-slate-600 dark:text-[#94A3B8] mb-5">
+              Tu as complété tes ${total} étapes. Ta journée démarre sur de super bases.
+            </p>
+            <div class="grid grid-cols-2 gap-3 mb-5">
+              <div class="p-3 rounded-2xl bg-white/80 dark:bg-night-bg/80 border border-slate-200 dark:border-night-border">
+                <div class="text-xs text-slate-500 dark:text-[#94A3B8]">Série actuelle</div>
+                <div class="text-xl font-extrabold text-orange-500">🔥 ${streaks.currentStreak} jour${streaks.currentStreak > 1 ? 's' : ''}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/80 dark:bg-night-bg/80 border border-slate-200 dark:border-night-border">
+                <div class="text-xs text-slate-500 dark:text-[#94A3B8]">Terminée à</div>
+                <div class="text-xl font-extrabold text-flow-sky">${prog.record.finishedAt || endTimeStr}</div>
+              </div>
+            </div>
+            <button onclick="resetTodayRoutine()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-200/80 dark:bg-night-bg hover:bg-slate-300 dark:hover:bg-night-cardHover text-sm font-semibold text-slate-700 dark:text-[#94A3B8] transition active:scale-98">
+              ↺ Réinitialiser la routine du jour
+            </button>
+          </div>
+        `;
+        return html;
+      }
+
+      if (routine.steps.length === 0) {
+        html += `
+          <div class="p-8 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center">
+            <div class="text-4xl mb-3">🌅</div>
+            <h3 class="text-lg font-bold mb-1">Aucune étape prévue</h3>
+            <p class="text-sm text-slate-500 dark:text-[#94A3B8] mb-4">Assigne un modèle de journée pour commencer ta morning routine.</p>
+            <button onclick="switchTab('plan')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-bold text-sm shadow-lg">
+              Choisir un modèle
+            </button>
+          </div>
+        `;
+        return html;
+      }
+
+      // MODE LIBRE
+      if (state.executionMode === 'free') {
+        // Bandeau mini-minuteur actif si un chrono tourne en mode libre
+        if (timerState.isRunning || (timerState.stepId && timerState.remainingSec < timerState.totalSec)) {
+          const activeStep = routine.steps.find(s => s.id === timerState.stepId);
+          if (activeStep) {
+            html += `
+              <div class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-flow-purple/20 to-flow-blue/20 border border-flow-purple/40 flex items-center justify-between gap-3 animate-pop">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-2xl">${activeStep.emoji}</span>
+                  <div class="truncate">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-flow-sky">Minuteur en cours</div>
+                    <div class="text-sm font-bold truncate">${escapeHtml(activeStep.title)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="free-active-timer-text" class="font-mono text-lg font-extrabold text-flow-sky">${formatTimerDisplay(timerState.remainingSec)}</span>
+                  <button onclick="toggleTimer()" class="w-10 h-10 rounded-xl bg-flow-purple text-white flex items-center justify-center shadow-md active:scale-90">
+                    ${timerState.isRunning ? '⏸' : '▶️'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        html += `<div class="space-y-3">`;
+        routine.steps.forEach((step, idx) => {
+          const checked = completedIds.includes(step.id);
+          html += `
+            <div class="p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3.5 ${
+              checked
+                ? 'bg-slate-100/70 dark:bg-night-card/40 border-slate-200/70 dark:border-night-border/60 opacity-65'
+                : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border shadow-sm hover:border-flow-purple/50'
+            }">
+              <!-- Grosse case à cocher tactile -->
+              <button onclick="toggleStepCompletion('${step.id}')" aria-label="Cocher ${escapeHtml(step.title)}" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-all active:scale-90 ${
+                checked
+                  ? 'bg-gradient-to-br from-flow-purple to-flow-blue text-white shadow-md shadow-flow-purple/30'
+                  : 'border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-night-bg'
+              }">
+                ${checked ? `<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+              </button>
+
+              <!-- Infos de l'étape (cliquable aussi pour cocher) -->
+              <div onclick="toggleStepCompletion('${step.id}')" class="flex-1 min-w-0 cursor-pointer py-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">${step.emoji}</span>
+                  <span class="font-bold text-base leading-snug ${checked ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${escapeHtml(step.title)}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-xs font-semibold text-flow-purple dark:text-flow-sky">⏱ ${formatDurationShort(step.durationSec)}</span>
+                  ${step.note ? `<span class="text-xs text-slate-400 dark:text-[#94A3B8] truncate">• ${escapeHtml(step.note)}</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Bouton lecture rapide du minuteur -->
+              ${!checked ? `
+                <button onclick="launchQuickTimerInFreeMode('${step.id}')" title="Lancer le minuteur" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-night-bg hover:bg-flow-purple/20 text-flow-purple dark:text-flow-sky border border-slate-200 dark:border-night-border flex items-center justify-center shrink-0 active:scale-90 transition">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                  </svg>
+                </button>
+              ` : ''}
+            </div>
+          `;
+        });
+        html += `</div>`;
+
+        if (completed > 0) {
+          html += `
+            <div class="mt-6 text-center">
+              <button onclick="resetTodayRoutine()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-rose-400 transition">
+                ↺ Réinitialiser la routine du jour
+              </button>
+            </div>
+          `;
+        }
+      } else {
+        // MODE GUIDÉ FOCUS PLEIN ÉCRAN
+        const step = routine.steps[state.guidedStepIndex] || routine.steps[0];
+        if (timerState.stepId !== step.id) {
+          initTimerForStep(step, false);
+        }
+
+        const radius = 92;
+        const circumference = 2 * Math.PI * radius;
+        const ratio = timerState.totalSec > 0 ? (timerState.remainingSec / timerState.totalSec) : 0;
+        const dashOffset = circumference * (1 - Math.max(0, Math.min(1, ratio)));
+
+        html += `
+          <div class="p-5 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-xl animate-pop">
+            <!-- Navigation entre étapes -->
+            <div class="flex items-center justify-between mb-4">
+              <button onclick="prevGuidedStep()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border flex items-center justify-center text-slate-600 dark:text-[#94A3B8] active:scale-90">
+                ←
+              </button>
+              <span class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-flow-purple/15 text-flow-purple dark:text-flow-sky">
+                Étape ${state.guidedStepIndex + 1} sur ${total}
+              </span>
+              <button onclick="skipGuidedStep()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border flex items-center justify-center text-slate-600 dark:text-[#94A3B8] active:scale-90">
+                →
+              </button>
+            </div>
+
+            <!-- Icône et Titre de l'étape -->
+            <div class="text-center mb-5">
+              <div class="text-5xl mb-2.5">${step.emoji}</div>
+              <h2 class="text-xl font-extrabold leading-tight mb-1.5">${escapeHtml(step.title)}</h2>
+              ${step.note ? `<p class="text-sm text-slate-500 dark:text-[#94A3B8] max-w-xs mx-auto">${escapeHtml(step.note)}</p>` : ''}
+            </div>
+
+            <!-- Minuteur circulaire interactif -->
+            <div class="relative w-56 h-56 mx-auto mb-5 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 210 210">
+                <defs>
+                  <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#A855F7" />
+                    <stop offset="50%" stop-color="#8B5CF6" />
+                    <stop offset="100%" stop-color="#38BDF8" />
+                  </linearGradient>
+                </defs>
+                <circle cx="105" cy="105" r="${radius}" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-night-bg" />
+                <circle id="guided-timer-ring" cx="105" cy="105" r="${radius}" fill="none" stroke="url(#timerGrad)" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" class="timer-ring-circle" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="guided-timer-text" class="text-4xl font-extrabold font-mono tracking-tight">${formatTimerDisplay(timerState.remainingSec)}</span>
+                <span class="text-xs font-medium text-slate-400 dark:text-[#94A3B8] mt-1">Objectif : ${formatDurationShort(step.durationSec)}</span>
+              </div>
+            </div>
+
+            <!-- Contrôles du minuteur -->
+            <div class="grid grid-cols-3 gap-2.5 mb-5">
+              <button onclick="toggleTimer()" class="py-3 px-2 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                timerState.isRunning
+                  ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40'
+                  : 'bg-slate-100 dark:bg-night-bg text-slate-800 dark:text-white border border-slate-200 dark:border-night-border'
+              }">
+                <span>${timerState.isRunning ? '⏸ Pause' : '▶️ Démarrer'}</span>
+              </button>
+              <button onclick="addOneMinuteToTimer()" class="py-3 px-2 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border font-bold text-sm text-slate-700 dark:text-[#F8FAFC] active:scale-95 transition">
+                +1 min
+              </button>
+              <button onclick="resetCurrentTimer()" class="py-3 px-2 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border font-bold text-sm text-slate-500 dark:text-[#94A3B8] active:scale-95 transition">
+                ↺ Zéro
+              </button>
+            </div>
+
+            <!-- Bouton principal Valider & Étape suivante -->
+            <button onclick="completeAndNextGuided()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-flow-purple via-flow-violet to-flow-blue text-white font-extrabold text-base shadow-lg shadow-flow-purple/30 flex items-center justify-center gap-2 active:scale-98 transition mb-2.5">
+              <span>✓ Valider & Étape suivante</span>
+            </button>
+
+            <button onclick="skipGuidedStep()" class="w-full py-2.5 text-xs font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-slate-800 dark:hover:text-white transition">
+              Passer cette étape pour l’instant →
+            </button>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function setExecutionMode(mode) {
+      state.executionMode = mode;
+      if (mode === 'guided') {
+        const prog = getDayProgress(getTodayStr());
+        const firstUnchecked = prog.routine.steps.findIndex(s => !prog.completedIds.includes(s.id));
+        if (firstUnchecked !== -1) {
+          state.guidedStepIndex = firstUnchecked;
+        }
+        const step = prog.routine.steps[state.guidedStepIndex];
+        if (step && timerState.stepId !== step.id) {
+          initTimerForStep(step, false);
+        }
+      }
+      saveState();
+      render();
+    }
+
+    /* --------------------------------------------------------------------------
+       ONGLET 2 : PLANIFIER (Configuration la veille ou n'importe quel jour)
+       -------------------------------------------------------------------------- */
+    function renderPlanTab() {
+      const todayStr = getTodayStr();
+      const yesterdayStr = addDays(todayStr, -1);
+      const tomorrowStr = addDays(todayStr, 1);
+
+      // Générer une bande de 7 jours autour d'aujourd'hui + accès calendrier
+      const quickDays = [-1, 0, 1, 2, 3, 4, 5].map(offset => {
+        const dStr = addDays(todayStr, offset);
+        const dt = parseDateLocal(dStr);
+        let label = dt.toLocaleDateString('fr-FR', { weekday: 'short' });
+        if (offset === -1) label = 'Hier';
+        if (offset === 0) label = 'Auj.';
+        if (offset === 1) label = 'Demain';
+        return {
+          dateStr: dStr,
+          label: label,
+          dayNum: dt.getDate()
+        };
+      });
+
+      const selectedDate = state.selectedPlanDate || tomorrowStr;
+      const plannedRoutine = getRoutineForDate(selectedDate);
+      const totalDurSec = plannedRoutine.steps.reduce((acc, s) => acc + (s.durationSec || 0), 0);
+
+      let html = `
+        <div class="mb-4">
+          <h1 class="text-2xl font-extrabold tracking-tight">Planifier</h1>
+          <p class="text-xs text-slate-500 dark:text-[#94A3B8]">Prépare ta routine de demain soir ou configure tes semaines.</p>
+        </div>
+
+        <!-- Sélecteur de jour horizontal + Calendrier -->
+        <div class="flex items-center gap-2 mb-4">
+          <div class="flex-1 flex gap-2 overflow-x-auto no-scrollbar py-1">
+            ${quickDays.map(d => {
+              const isSelected = d.dateStr === selectedDate;
+              const hasOverride = Boolean(state.dayOverrides[d.dateStr]);
+              return `
+                <button onclick="selectPlanDate('${d.dateStr}')" class="min-w-[54px] py-2.5 px-2 rounded-2xl border flex flex-col items-center justify-center transition shrink-0 active:scale-95 ${
+                  isSelected
+                    ? 'bg-gradient-to-b from-flow-purple to-flow-blue text-white border-transparent shadow-md shadow-flow-purple/30'
+                    : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border text-slate-700 dark:text-[#F8FAFC]'
+                }">
+                  <span class="text-[11px] font-semibold ${isSelected ? 'text-white/90' : 'text-slate-400 dark:text-[#94A3B8]'}">${d.label}</span>
+                  <span class="text-base font-extrabold mt-0.5">${d.dayNum}</span>
+                  <span class="w-1.5 h-1.5 rounded-full mt-1 ${hasOverride ? (isSelected ? 'bg-white' : 'bg-flow-sky') : 'bg-transparent'}"></span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Bouton sélecteur de date libre -->
+          <label class="w-12 h-16 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border flex flex-col items-center justify-center cursor-pointer shrink-0 active:scale-95 relative overflow-hidden">
+            <span class="text-lg">📅</span>
+            <span class="text-[10px] font-bold text-slate-500 dark:text-[#94A3B8]">Date</span>
+            <input type="date" value="${selectedDate}" onchange="selectPlanDate(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Carte de configuration du jour sélectionné -->
+        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm mb-6">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-flow-purple dark:text-flow-sky">${formatHumanDate(selectedDate)}</div>
+              <h2 class="text-lg font-extrabold flex items-center gap-2 mt-0.5">
+                <span>${plannedRoutine.icon}</span>
+                <span>${escapeHtml(plannedRoutine.name)}</span>
+              </h2>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-night-bg text-slate-600 dark:text-[#94A3B8]">
+              ⏱ ${formatDurationShort(totalDurSec)}
+            </span>
+          </div>
+
+          <!-- Choix rapide d'un modèle en 1 clic -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold text-slate-500 dark:text-[#94A3B8] mb-2">Appliquer un modèle pour ce jour :</div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${state.templates.map(tpl => {
+                const isActive = plannedRoutine.templateId === tpl.id && plannedRoutine.source !== 'override';
+                return `
+                  <button onclick="assignTemplateToDate('${selectedDate}', '${tpl.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 transition active:scale-95 ${
+                    isActive
+                      ? 'bg-flow-purple/20 border-flow-purple text-flow-purple dark:text-flow-sky'
+                      : 'bg-slate-50 dark:bg-night-bg border-slate-200 dark:border-night-border text-slate-700 dark:text-[#F8FAFC]'
+                  }">
+                    <span>${tpl.icon}</span>
+                    <span>${escapeHtml(tpl.name)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Aperçu des étapes du jour sélectionné -->
+          <div class="space-y-2 mb-4 max-h-60 overflow-y-auto pr-1">
+            ${plannedRoutine.steps.map((s, idx) => `
+              <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-night-bg/80 border border-slate-200/70 dark:border-night-border/70 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-slate-400 font-mono w-4">${idx + 1}.</span>
+                  <span>${s.emoji}</span>
+                  <span class="font-semibold truncate">${escapeHtml(s.title)}</span>
+                </div>
+                <span class="text-slate-500 dark:text-[#94A3B8] shrink-0 ml-2">${formatDurationShort(s.durationSec)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Personnaliser ponctuellement ce jour sans altérer le modèle -->
+          <div class="flex gap-2">
+            <button onclick="openDayOverrideEditor('${selectedDate}')" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-bold text-xs shadow-md active:scale-98 transition">
+              ✏️ Personnaliser uniquement ce jour
+            </button>
+            ${state.dayOverrides[selectedDate] ? `
+              <button onclick="clearDayOverride('${selectedDate}')" title="Revenir au planning hebdomadaire" class="py-3 px-3.5 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-bold text-slate-600 dark:text-[#94A3B8]">
+                ↺ Défaut
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Section Répétitions automatiques par jour de la semaine -->
+        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
+          <h3 class="text-base font-extrabold mb-1">🔁 Répétitions hebdomadaires</h3>
+          <p class="text-xs text-slate-500 dark:text-[#94A3B8] mb-3">Définis le modèle chargé automatiquement chaque jour de la semaine.</p>
+          <div class="space-y-2.5">
+            ${DAYS_FR.map(day => {
+              const assignedId = state.weeklySchedule[day.id] || (state.templates[0] && state.templates[0].id);
+              return `
+                <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/70 dark:border-night-border">
+                  <span class="text-sm font-bold w-24">${day.full}</span>
+                  <select onchange="updateWeeklySchedule(${day.id}, this.value)" class="flex-1 bg-white dark:bg-night-card border border-slate-200 dark:border-night-border rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-[#F8FAFC] focus:outline-none focus:border-flow-purple">
+                    ${state.templates.map(t => `
+                      <option value="${t.id}" ${t.id === assignedId ? 'selected' : ''}>${t.icon} ${escapeHtml(t.name)}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      return html;
+    }
+
+    function selectPlanDate(dateStr) {
+      if (!dateStr) return;
+      state.selectedPlanDate = dateStr;
+      render();
+    }
+
+    function assignTemplateToDate(dateStr, templateId) {
+      const tpl = state.templates.find(t => t.id === templateId);
+      if (!tpl) return;
+      // Enregistrer un override pointant vers ce modèle
+      state.dayOverrides[dateStr] = {
+        templateId: tpl.id,
+        customName: tpl.name,
+        icon: tpl.icon,
+        steps: JSON.parse(JSON.stringify(tpl.steps))
+      };
+      saveState();
+      render();
+      showToast(`Modèle « ${tpl.name} » assigné au ${parseDateLocal(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`, 'success');
+    }
+
+    function clearDayOverride(dateStr) {
+      delete state.dayOverrides[dateStr];
+      saveState();
+      render();
+      showToast('Planning automatique restauré pour ce jour');
+    }
+
+    function updateWeeklySchedule(dayId, templateId) {
+      state.weeklySchedule[dayId] = templateId;
+      saveState();
+      showToast('Répétition hebdomadaire mise à jour', 'success');
+    }
+
+    /* --------------------------------------------------------------------------
+       ONGLET 3 : MODÈLES (Routines types réutilisables)
+       -------------------------------------------------------------------------- */
+    function renderTemplatesTab() {
+      let html = `
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Mes Modèles</h1>
+            <p class="text-xs text-slate-500 dark:text-[#94A3B8]">Crée des routines sur mesure selon ton rythme.</p>
+          </div>
+          <button onclick="createNewTemplate()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-bold text-xs shadow-lg shadow-flow-purple/25 flex items-center gap-1.5 active:scale-95 transition">
+            <span class="text-base leading-none">+</span>
+            <span>Nouveau</span>
+          </button>
+        </div>
+
+        <div class="space-y-3.5">
+          ${state.templates.map(tpl => {
+            const totalSec = tpl.steps.reduce((acc, s) => acc + (s.durationSec || 0), 0);
+            return `
+              <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-flow-purple/20 to-flow-blue/20 border border-flow-purple/30 flex items-center justify-center text-2xl shrink-0">
+                      ${tpl.icon}
+                    </div>
+                    <div class="min-w-0">
+                      <h2 class="text-lg font-extrabold truncate">${escapeHtml(tpl.name)}</h2>
+                      <div class="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
+                        ${tpl.steps.length} étape${tpl.steps.length > 1 ? 's' : ''} • ⏱ ${formatDurationShort(totalSec)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Aperçu compact des emojis -->
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  ${tpl.steps.slice(0, 7).map(s => `
+                    <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-night-bg text-xs flex items-center gap-1">
+                      <span>${s.emoji}</span>
+                      <span class="max-w-[90px] truncate text-slate-600 dark:text-[#94A3B8]">${escapeHtml(s.title)}</span>
+                    </span>
+                  `).join('')}
+                  ${tpl.steps.length > 7 ? `<span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-night-bg text-xs text-slate-400">+${tpl.steps.length - 7}</span>` : ''}
+                </div>
+
+                <!-- Actions du modèle -->
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="openTemplateEditor('${tpl.id}')" class="py-2.5 px-3 rounded-xl bg-flow-purple/15 text-flow-purple dark:text-flow-sky font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    <span>✏️ Éditer</span>
+                  </button>
+                  <button onclick="duplicateTemplate('${tpl.id}')" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-night-bg text-slate-700 dark:text-[#F8FAFC] font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    <span>📋 Dupliquer</span>
+                  </button>
+                  <button onclick="deleteTemplate('${tpl.id}')" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-night-bg text-rose-500 font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition">
+                    <span>🗑️ Suppr.</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      return html;
+    }
+
+    function createNewTemplate() {
+      const newTpl = {
+        id: generateId('tpl'),
+        name: 'Nouvelle Routine',
+        icon: '✨',
+        steps: [
+          { id: generateId('step'), emoji: '💧', title: 'Grand verre d’eau', durationSec: 60, note: '' }
+        ]
+      };
+      state.templates.push(newTpl);
+      saveState();
+      openTemplateEditor(newTpl.id);
+    }
+
+    function duplicateTemplate(tplId) {
+      const source = state.templates.find(t => t.id === tplId);
+      if (!source) return;
+      const copy = {
+        id: generateId('tpl'),
+        name: `${source.name} (Copie)`,
+        icon: source.icon,
+        steps: source.steps.map(s => ({ ...s, id: generateId('step') }))
+      };
+      state.templates.push(copy);
+      saveState();
+      render();
+      showToast('Modèle dupliqué', 'success');
+    }
+
+    function deleteTemplate(tplId) {
+      if (state.templates.length <= 1) {
+        showToast('Tu dois conserver au moins un modèle.', 'error');
+        return;
+      }
+      openConfirmModal(
+        'Supprimer ce modèle ?',
+        'Cette action est définitive. Les jours associés basculeront sur ton premier modèle.',
+        () => {
+          state.templates = state.templates.filter(t => t.id !== tplId);
+          const fallbackId = state.templates[0].id;
+          Object.keys(state.weeklySchedule).forEach(d => {
+            if (state.weeklySchedule[d] === tplId) {
+              state.weeklySchedule[d] = fallbackId;
+            }
+          });
+          saveState();
+          render();
+          showToast('Modèle supprimé');
+        }
+      );
+    }
+
+    /* --------------------------------------------------------------------------
+       ONGLET 4 : HISTORIQUE, STREAKS & RÉGLAGES
+       -------------------------------------------------------------------------- */
+    function renderStatsTab() {
+      const streaks = calculateStreaks();
+      const today = new Date();
+      const viewDate = new Date(today.getFullYear(), today.getMonth() + state.calendarMonthOffset, 1);
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const monthName = viewDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+      const firstDayIndex = (viewDate.getDay() + 6) % 7; // Lundi = 0 .. Dimanche = 6
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = getTodayStr();
+
+      let calendarCells = '';
+      for (let i = 0; i < firstDayIndex; i++) {
+        calendarCells += `<div class="h-10"></div>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const prog = getDayProgress(dStr);
+        const isToday = dStr === todayStr;
+        const isFuture = dStr > todayStr;
+
+        let cellClass = 'bg-slate-100 dark:bg-night-bg text-slate-600 dark:text-[#94A3B8]';
+        if (prog.isAllDone) {
+          cellClass = 'bg-gradient-to-br from-flow-purple to-flow-blue text-white font-extrabold shadow-sm shadow-flow-purple/30';
+        } else if (prog.completed > 0) {
+          cellClass = 'bg-flow-purple/20 text-flow-purple dark:text-flow-sky border border-flow-purple/40 font-bold';
+        } else if (isFuture) {
+          cellClass = 'text-slate-300 dark:text-slate-700';
+        }
+
+        calendarCells += `
+          <div class="h-10 rounded-xl flex items-center justify-center text-xs ${cellClass} ${isToday ? 'ring-2 ring-flow-sky ring-offset-2 ring-offset-white dark:ring-offset-night-card' : ''}">
+            ${day}
+          </div>
+        `;
+      }
+
+      const notifSupported = 'Notification' in window;
+      const notifPerm = notifSupported ? Notification.permission : 'unsupported';
+
+      return `
+        <div class="mb-4">
+          <h1 class="text-2xl font-extrabold tracking-tight">Suivi & Réglages</h1>
+          <p class="text-xs text-slate-500 dark:text-[#94A3B8]">Ta régularité et tes préférences d’application.</p>
+        </div>
+
+        <!-- Compteurs Streaks & Statistiques -->
+        <div class="grid grid-cols-3 gap-2.5 mb-5">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center">
+            <div class="text-2xl mb-1">🔥</div>
+            <div class="text-xl font-extrabold text-orange-500">${streaks.currentStreak} j</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">Série actuelle</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center">
+            <div class="text-2xl mb-1">🏆</div>
+            <div class="text-xl font-extrabold text-flow-violet">${streaks.bestStreak} j</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">Record</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center">
+            <div class="text-2xl mb-1">📈</div>
+            <div class="text-xl font-extrabold text-flow-sky">${streaks.rate30}%</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">Sur 30 jours</div>
+          </div>
+        </div>
+
+        <!-- Calendrier mensuel visuel -->
+        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm mb-5">
+          <div class="flex items-center justify-between mb-3">
+            <button onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-night-bg flex items-center justify-center font-bold">←</button>
+            <h2 class="text-sm font-extrabold capitalize">${monthName}</h2>
+            <button onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-night-bg flex items-center justify-center font-bold">→</button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-2">
+            <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5">
+            ${calendarCells}
+          </div>
+
+          <div class="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-slate-100 dark:border-night-border text-[11px] text-slate-500 dark:text-[#94A3B8]">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-gradient-to-br from-flow-purple to-flow-blue inline-block"></span> Validée</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-flow-purple/25 border border-flow-purple/50 inline-block"></span> Partielle</span>
+          </div>
+        </div>
+
+        <!-- Réglages : Apparence, Sons & Notifications -->
+        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm space-y-4 mb-5">
+          <h3 class="text-base font-extrabold">⚙️ Préférences</h3>
+
+          <!-- Bascule Thème Sombre / Clair -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold">Apparence</div>
+              <div class="text-xs text-slate-500 dark:text-[#94A3B8]">${state.theme === 'dark' ? 'Thème Sombre Mauve / Bleu' : 'Thème Clair doux'}</div>
+            </div>
+            <button onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-bold flex items-center gap-1.5 active:scale-95">
+              <span>${state.theme === 'dark' ? '🌙 Sombre' : '☀️ Clair'}</span>
+            </button>
+          </div>
+
+          <!-- Alertes sonores -->
+          <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-night-border">
+            <div>
+              <div class="text-sm font-bold">Carillon de fin d’étape</div>
+              <div class="text-xs text-slate-500 dark:text-[#94A3B8]">Son doux à la fin du minuteur</div>
+            </div>
+            <button onclick="toggleSoundSetting()" class="w-12 h-7 rounded-full p-1 transition-colors ${state.settings.soundEnabled ? 'bg-flow-purple' : 'bg-slate-300 dark:bg-slate-700'}">
+              <div class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.settings.soundEnabled ? 'translate-x-5' : 'translate-x-0'}"></div>
+            </button>
+          </div>
+
+          <!-- Notifications système -->
+          <div class="pt-3 border-t border-slate-100 dark:border-night-border">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold">Notifications changement d’étape</div>
+                <div class="text-xs text-slate-500 dark:text-[#94A3B8]">Alerte visuelle lors de l’enchaînement</div>
+              </div>
+              <button onclick="toggleNotificationSetting()" class="w-12 h-7 rounded-full p-1 transition-colors ${state.settings.notificationsEnabled ? 'bg-flow-blue' : 'bg-slate-300 dark:bg-slate-700'}">
+                <div class="w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.settings.notificationsEnabled ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+            <div class="mt-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-night-bg text-[11px] leading-relaxed text-slate-500 dark:text-[#94A3B8]">
+              💡 <strong>Astuce iPhone :</strong> Pour recevoir les notifications iOS, touche le bouton <strong>Partager</strong> de Safari puis <strong>« Sur l’écran d’accueil »</strong> et ouvre MorningFlow depuis ton écran d’accueil.
+              ${notifPerm === 'denied' ? '<br><span class="text-rose-400 font-semibold">⚠️ Les notifications sont bloquées dans les réglages Safari de ton iPhone.</span>' : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Sauvegarde & Export JSON -->
+        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
+          <h3 class="text-base font-extrabold mb-1">💾 Sauvegarde des données</h3>
+          <p class="text-xs text-slate-500 dark:text-[#94A3B8] mb-3">Tes routines sont enregistrées sur ton iPhone. Exporte un fichier JSON pour garder une copie de secours.</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportDataJSON()" class="py-3 px-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
+              <span>📤 Exporter (JSON)</span>
+            </button>
+            <label class="py-3 px-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+              <span>📥 Importer</span>
+              <input type="file" accept=".json,application/json" onchange="importDataJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeCalendarMonth(delta) {
+      state.calendarMonthOffset += delta;
+      render();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      render();
+    }
+
+    function toggleSoundSetting() {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      if (state.settings.soundEnabled) {
+        playGentleChime();
+      }
+      saveState();
+      render();
+    }
+
+    async function toggleNotificationSetting() {
+      if (!state.settings.notificationsEnabled) {
+        if (!('Notification' in window)) {
+          showToast('Notifications non supportées sur ce navigateur.', 'error');
+          return;
+        }
+        try {
+          const permission = await Notification.requestPermission();
+          if (permission === 'granted') {
+            state.settings.notificationsEnabled = true;
+            showToast('Notifications activées !', 'success');
+          } else {
+            state.settings.notificationsEnabled = false;
+            showToast('Permission refusée par le navigateur.', 'error');
+          }
+        } catch (e) {
+          showToast('Impossible de demander la permission.', 'error');
+        }
+      } else {
+        state.settings.notificationsEnabled = false;
+        showToast('Notifications désactivées');
+      }
+      saveState();
+      render();
+    }
+
+    function exportDataJSON() {
+      try {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `morningflow-backup-${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Sauvegarde JSON téléchargée', 'success');
+      } catch (e) {
+        showToast('Erreur lors de l’export', 'error');
+      }
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.templates || !Array.isArray(imported.templates)) {
+            throw new Error('Format invalide');
+          }
+          state = {
+            ...state,
+            ...imported,
+            settings: { ...state.settings, ...(imported.settings || {}) }
+          };
+          saveState();
+          render();
+          showToast('Données importées avec succès !', 'success');
+        } catch (err) {
+          showToast('Fichier JSON invalide.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==========================================================================
+       8. ÉDITEUR COMPLET DE MODÈLE & DE JOURNÉE (MODALE BOTTOM-SHEET)
+       ========================================================================== */
+    let editorDraft = null;
+
+    function openTemplateEditor(tplId) {
+      const tpl = state.templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      editorDraft = {
+        mode: 'template',
+        targetId: tpl.id,
+        name: tpl.name,
+        icon: tpl.icon,
+        steps: JSON.parse(JSON.stringify(tpl.steps))
+      };
+      renderEditorModal();
+    }
+
+    function openDayOverrideEditor(dateStr) {
+      const current = getRoutineForDate(dateStr);
+      editorDraft = {
+        mode: 'dayOverride',
+        targetDate: dateStr,
+        templateId: current.templateId,
+        name: current.name,
+        icon: current.icon,
+        steps: JSON.parse(JSON.stringify(current.steps))
+      };
+      renderEditorModal();
+    }
+
+    function renderEditorModal() {
+      if (!editorDraft) return;
+      const totalSec = editorDraft.steps.reduce((acc, s) => acc + (s.durationSec || 0), 0);
+
+      const modalContent = `
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-flow-purple dark:text-flow-sky">
+              ${editorDraft.mode === 'template' ? 'Édition du modèle' : `Personnaliser le ${formatHumanDate(editorDraft.targetDate)}`}
+            </span>
+            <h3 class="text-base font-extrabold">Durée totale : ${formatDurationShort(totalSec)}</h3>
+          </div>
+          <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-night-bg flex items-center justify-center text-slate-500 font-bold">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          <!-- Nom & Icône du modèle / jour -->
+          <div class="flex gap-2.5">
+            <button onclick="cycleEditorIcon()" title="Changer l'icône" class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-2xl flex items-center justify-center shrink-0 active:scale-90">
+              ${editorDraft.icon}
+            </button>
+            <input type="text" value="${escapeHtml(editorDraft.name)}" oninput="editorDraft.name = this.value" placeholder="Nom de la routine"
+              class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border font-bold text-sm focus:outline-none focus:border-flow-purple" />
+          </div>
+
+          <!-- Liste des étapes éditables -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8]">Étapes (${editorDraft.steps.length})</span>
+              <button onclick="addStepToDraft()" class="text-xs font-extrabold text-flow-purple dark:text-flow-sky flex items-center gap-1">
+                <span>+ Ajouter une étape</span>
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${editorDraft.steps.map((step, idx) => {
+                const mins = Math.floor((step.durationSec || 0) / 60);
+                const secs = (step.durationSec || 0) % 60;
+                return `
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2">
+                    <div class="flex items-center gap-2">
+                      <!-- Sélecteur emoji rapide -->
+                      <select onchange="updateDraftStep(${idx}, 'emoji', this.value)" class="w-12 h-10 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center text-lg">
+                        ${[step.emoji, ...EMOJI_PRESETS].filter((v, i, a) => a.indexOf(v) === i).map(em => `
+                          <option value="${em}" ${em === step.emoji ? 'selected' : ''}>${em}</option>
+                        `).join('')}
+                      </select>
+
+                      <input type="text" value="${escapeHtml(step.title)}" oninput="updateDraftStep(${idx}, 'title', this.value)" placeholder="Titre de l'étape"
+                        class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-sm font-semibold focus:outline-none focus:border-flow-purple" />
+
+                      <!-- Réorganisation Monter / Descendre / Supprimer -->
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="moveDraftStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-8 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↑</button>
+                        <button onclick="moveDraftStep(${idx}, 1)" ${idx === editorDraft.steps.length - 1 ? 'disabled' : ''} class="w-7 h-8 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↓</button>
+                        <button onclick="removeDraftStep(${idx})" class="w-7 h-8 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold">✕</button>
+                      </div>
+                    </div>
+
+                    <!-- Durée (min + sec) & Note -->
+                    <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-1 bg-white dark:bg-night-card border border-slate-200 dark:border-night-border rounded-xl px-2.5 py-1.5 text-xs shrink-0">
+                        <input type="number" min="0" max="180" value="${mins}" onchange="updateDraftStepDuration(${idx}, this.value, ${secs})" class="w-9 text-center font-bold bg-transparent focus:outline-none" />
+                        <span class="text-slate-400">m</span>
+                        <input type="number" min="0" max="59" step="5" value="${secs}" onchange="updateDraftStepDuration(${idx}, ${mins}, this.value)" class="w-9 text-center font-bold bg-transparent focus:outline-none" />
+                        <span class="text-slate-400">s</span>
+                      </div>
+
+                      <input type="text" value="${escapeHtml(step.note || '')}" oninput="updateDraftStep(${idx}, 'note', this.value)" placeholder="Note / conseil (optionnel)"
+                        class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs text-slate-600 dark:text-[#94A3B8] focus:outline-none focus:border-flow-purple" />
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <button onclick="addStepToDraft()" class="w-full mt-3 py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-night-border text-xs font-bold text-slate-500 dark:text-[#94A3B8] hover:border-flow-purple hover:text-flow-purple transition">
+              + Ajouter une étape
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 dark:border-night-border flex gap-2.5 shrink-0 pb-safe">
+          <button onclick="closeModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-night-bg font-bold text-sm text-slate-600 dark:text-[#94A3B8]">
+            Annuler
+          </button>
+          <button onclick="saveEditorDraft()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm shadow-lg shadow-flow-purple/30">
+            Enregistrer
+          </button>
+        </div>
+      `;
+
+      openModalWithHTML(modalContent);
+    }
+
+    function cycleEditorIcon() {
+      if (!editorDraft) return;
+      const currentIdx = EMOJI_PRESETS.indexOf(editorDraft.icon);
+      editorDraft.icon = EMOJI_PRESETS[(currentIdx + 1) % EMOJI_PRESETS.length];
+      renderEditorModal();
+    }
+
+    function updateDraftStep(idx, field, val) {
+      if (!editorDraft || !editorDraft.steps[idx]) return;
+      editorDraft.steps[idx][field] = val;
+    }
+
+    function updateDraftStepDuration(idx, mins, secs) {
+      if (!editorDraft || !editorDraft.steps[idx]) return;
+      const m = Math.max(0, parseInt(mins, 10) || 0);
+      const s = Math.max(0, Math.min(59, parseInt(secs, 10) || 0));
+      editorDraft.steps[idx].durationSec = Math.max(5, m * 60 + s);
+      renderEditorModal();
+    }
+
+    function moveDraftStep(idx, dir) {
+      if (!editorDraft) return;
+      const target = idx + dir;
+      if (target < 0 || target >= editorDraft.steps.length) return;
+      const temp = editorDraft.steps[idx];
+      editorDraft.steps[idx] = editorDraft.steps[target];
+      editorDraft.steps[target] = temp;
+      renderEditorModal();
+    }
+
+    function removeDraftStep(idx) {
+      if (!editorDraft) return;
+      if (editorDraft.steps.length <= 1) {
+        showToast('Il faut au moins une étape.', 'error');
+        return;
+      }
+      editorDraft.steps.splice(idx, 1);
+      renderEditorModal();
+    }
+
+    function addStepToDraft() {
+      if (!editorDraft) return;
+      editorDraft.steps.push({
+        id: generateId('step'),
+        emoji: '✨',
+        title: 'Nouvelle étape',
+        durationSec: 180,
+        note: ''
+      });
+      renderEditorModal();
+    }
+
+    function saveEditorDraft() {
+      if (!editorDraft) return;
+      const cleanName = (editorDraft.name || '').trim() || 'Ma Routine';
+      const cleanSteps = editorDraft.steps.map(s => ({
+        ...s,
+        title: (s.title || '').trim() || 'Étape',
+        durationSec: Math.max(5, s.durationSec || 60)
+      }));
+
+      if (editorDraft.mode === 'template') {
+        const idx = state.templates.findIndex(t => t.id === editorDraft.targetId);
+        if (idx !== -1) {
+          state.templates[idx].name = cleanName;
+          state.templates[idx].icon = editorDraft.icon;
+          state.templates[idx].steps = cleanSteps;
+        }
+        showToast('Modèle enregistré', 'success');
+      } else if (editorDraft.mode === 'dayOverride') {
+        state.dayOverrides[editorDraft.targetDate] = {
+          templateId: editorDraft.templateId,
+          customName: cleanName,
+          icon: editorDraft.icon,
+          steps: cleanSteps
+        };
+        showToast('Routine du jour enregistrée', 'success');
+      }
+
+      editorDraft = null;
+      closeModal();
+      saveState();
+      render();
+    }
+
+    /* ==========================================================================
+       9. GESTIONNAIRE DE MODALES & SÉCURITÉ HTML
+       ========================================================================== */
+    function openModalWithHTML(innerHTML) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = innerHTML;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      editorDraft = null;
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const html = `
+        <div class="p-6 text-center pb-safe">
+          <h3 class="text-lg font-extrabold mb-2">${escapeHtml(title)}</h3>
+          <p class="text-sm text-slate-500 dark:text-[#94A3B8] mb-6">${escapeHtml(message)}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="closeModal()" class="py-3.5 rounded-2xl bg-slate-100 dark:bg-night-bg font-bold text-sm text-slate-600 dark:text-[#94A3B8]">
+              Annuler
+            </button>
+            <button id="confirm-modal-action-btn" class="py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-flow-purple text-white font-extrabold text-sm shadow-lg">
+              Confirmer
+            </button>
+          </div>
+        </div>
+      `;
+      openModalWithHTML(html);
+      document.getElementById('confirm-modal-action-btn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* ==========================================================================
+       10. INITIALISATION AU CHARGEMENT
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      // Par défaut dans Planifier, présélectionner demain pour préparer la veille facilement
+      state.selectedPlanDate = addDays(getTodayStr(), 1);
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -416,6 +416,7 @@
     function openModalWithHTML(html) {
       const backdrop = document.getElementById('modal-backdrop');
       const panel = document.getElementById('modal-panel');
+      if (!backdrop || !panel) return;
       panel.innerHTML = html;
       backdrop.classList.remove('hidden');
       backdrop.classList.add('flex');
@@ -423,12 +424,13 @@
 
     function closeModal() {
       const backdrop = document.getElementById('modal-backdrop');
+      if (!backdrop) return;
       backdrop.classList.add('hidden');
       backdrop.classList.remove('flex');
     }
 
     /* ==========================================================================
-       3. MODÈLES PAR DÉFAUT & PERSISTANCE
+       3. MODÈLES PAR DÉFAUT, NORMALISATION & PERSISTANCE
        ========================================================================== */
     function getDefaultTemplates() {
       return [
@@ -521,6 +523,79 @@
       ];
     }
 
+    function normalizeSportState() {
+      if (!state.sport || typeof state.sport !== 'object') {
+        state.sport = {
+          activeProgramId: 'prog_classic',
+          programs: getDefaultSportPrograms(),
+          logs: [],
+          startHour: '08:00',
+          endHour: '21:00',
+          intervalMinutes: 60,
+          activeDays: [1, 2, 3, 4, 5, 6, 0],
+          soundEnabled: true
+        };
+      }
+
+      if (!Array.isArray(state.sport.programs) || state.sport.programs.length === 0) {
+        state.sport.programs = getDefaultSportPrograms();
+      } else {
+        state.sport.programs = state.sport.programs.map((p, idx) => ({
+          id: p && p.id ? String(p.id) : generateId('prog'),
+          name: p && p.name ? String(p.name) : `Programme ${idx + 1}`,
+          icon: p && p.icon ? String(p.icon) : '🔥',
+          exercises: Array.isArray(p && p.exercises) && p.exercises.length > 0
+            ? p.exercises.map(ex => ({
+                id: ex && ex.id ? String(ex.id) : generateId('ex'),
+                name: ex && ex.name ? String(ex.name) : 'Exercice',
+                defaultQty: Math.max(1, Number(ex && (ex.defaultQty ?? ex.defaultReps)) || 10),
+                unit: (ex && ex.unit) ? String(ex.unit) : 'reps',
+                dailyGoal: Math.max(1, Number(ex && ex.dailyGoal) || 100),
+                icon: (ex && ex.icon) ? String(ex.icon) : '💪',
+                accent: (ex && SPORT_ACCENTS[ex.accent]) ? ex.accent : 'purple'
+              }))
+            : [
+                { id: generateId('ex'), name: 'Pompes', defaultQty: 10, unit: 'reps', dailyGoal: 100, icon: '💪', accent: 'purple' }
+              ]
+        }));
+      }
+
+      if (!state.sport.programs.some(p => p.id === state.sport.activeProgramId)) {
+        state.sport.activeProgramId = state.sport.programs[0].id;
+      }
+
+      if (!Array.isArray(state.sport.logs)) {
+        state.sport.logs = [];
+      } else {
+        state.sport.logs = state.sport.logs
+          .filter(l => l && typeof l === 'object')
+          .map(l => ({
+            id: l.id || generateId('slog'),
+            date: l.date || getTodayStr(),
+            time: l.time || '12:00',
+            exerciseId: l.exerciseId || '',
+            name: String(l.name || 'Exercice'),
+            icon: String(l.icon || '💪'),
+            qty: Math.max(1, Number(l.qty) || 1),
+            unit: String(l.unit || 'reps')
+          }));
+      }
+
+      if (typeof state.sport.startHour !== 'string' || !state.sport.startHour.includes(':')) {
+        state.sport.startHour = '08:00';
+      }
+      if (typeof state.sport.endHour !== 'string' || !state.sport.endHour.includes(':')) {
+        state.sport.endHour = '21:00';
+      }
+      state.sport.intervalMinutes = Math.max(5, Number(state.sport.intervalMinutes) || 60);
+      if (!Array.isArray(state.sport.activeDays)) {
+        state.sport.activeDays = [1, 2, 3, 4, 5, 6, 0];
+      }
+      if (typeof state.sport.soundEnabled !== 'boolean') {
+        state.sport.soundEnabled = true;
+      }
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -568,24 +643,16 @@
             ...state,
             ...parsed,
             routineHistory: parsed.routineHistory || parsed.history || {},
-            sport: {
-              ...state.sport,
-              ...(parsed.sport || {}),
-              activeDays: (parsed.sport && Array.isArray(parsed.sport.activeDays))
-                ? parsed.sport.activeDays
-                : [1, 2, 3, 4, 5, 6, 0],
-              programs: (parsed.sport && Array.isArray(parsed.sport.programs) && parsed.sport.programs.length)
-                ? parsed.sport.programs
-                : getDefaultSportPrograms(),
-              logs: (parsed.sport && parsed.sport.logs) ? parsed.sport.logs : []
-            },
+            dayOverrides: parsed.dayOverrides || {},
+            weeklySchedule: parsed.weeklySchedule || getDefaultWeeklySchedule(),
             settings: { ...state.settings, ...(parsed.settings || {}) }
           };
 
           if (parsed.sport && Array.isArray(parsed.sport.exercises) && parsed.sport.exercises.length && !parsed.sport.programs) {
+            state.sport.programs = getDefaultSportPrograms();
             state.sport.programs[0].exercises = parsed.sport.exercises.map(ex => ({
-              id: ex.id,
-              name: ex.name,
+              id: ex.id || generateId('ex'),
+              name: ex.name || 'Exercice',
               defaultQty: ex.defaultReps || ex.defaultQty || 10,
               unit: ex.unit || 'reps',
               dailyGoal: ex.dailyGoal || (ex.defaultReps || 10) * 5,
@@ -610,16 +677,13 @@
           state.activeTab = tabParam;
         }
 
-        if (!state.templates || state.templates.length === 0) {
+        if (!Array.isArray(state.templates) || state.templates.length === 0) {
           state.templates = getDefaultTemplates();
           state.weeklySchedule = getDefaultWeeklySchedule();
         }
-        if (!state.sport.programs || state.sport.programs.length === 0) {
-          state.sport.programs = getDefaultSportPrograms();
-        }
-        if (!state.sport.programs.some(p => p.id === state.sport.activeProgramId)) {
-          state.sport.activeProgramId = state.sport.programs[0].id;
-        }
+
+        normalizeSportState();
+
         state.selectedRoutineDate = getTodayStr();
         state.statsOffset = 0;
         saveState();
@@ -627,7 +691,7 @@
         console.error('Erreur chargement localStorage:', e);
         state.templates = getDefaultTemplates();
         state.weeklySchedule = getDefaultWeeklySchedule();
-        state.sport.programs = getDefaultSportPrograms();
+        normalizeSportState();
       }
     }
 
@@ -693,7 +757,7 @@
           templateId: ov.templateId || (baseTpl ? baseTpl.id : null),
           name: ov.customName || (baseTpl ? baseTpl.name : 'Routine du jour'),
           icon: ov.icon || (baseTpl ? baseTpl.icon : '✨'),
-          steps: ov.steps || (baseTpl ? baseTpl.steps : [])
+          steps: Array.isArray(ov.steps) ? ov.steps : (baseTpl ? baseTpl.steps : [])
         };
       }
 
@@ -705,7 +769,7 @@
         templateId: tpl ? tpl.id : null,
         name: tpl ? tpl.name : 'Routine',
         icon: tpl ? tpl.icon : '🌅',
-        steps: tpl ? tpl.steps.map(s => ({ ...s })) : []
+        steps: tpl && Array.isArray(tpl.steps) ? tpl.steps.map(s => ({ ...s })) : []
       };
     }
 
@@ -1457,6 +1521,7 @@
        6. MODULE SPORT MODULABLE & RAPPELS HORAIRES
        ========================================================================== */
     function getActiveSportProgram() {
+      normalizeSportState();
       return state.sport.programs.find(p => p.id === state.sport.activeProgramId) || state.sport.programs[0];
     }
 
@@ -1866,9 +1931,10 @@
 
     function getSportCountdownText() {
       const now = new Date();
-      if (!state.sport.activeDays.includes(now.getDay())) return 'Repos aujourd’hui';
-      const [sh, sm] = state.sport.startHour.split(':').map(Number);
-      const [eh, em] = state.sport.endHour.split(':').map(Number);
+      const activeDays = Array.isArray(state.sport.activeDays) ? state.sport.activeDays : [1, 2, 3, 4, 5, 6, 0];
+      if (!activeDays.includes(now.getDay())) return 'Repos aujourd’hui';
+      const [sh, sm] = String(state.sport.startHour || '08:00').split(':').map(Number);
+      const [eh, em] = String(state.sport.endHour || '21:00').split(':').map(Number);
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const startMin = sh * 60 + sm;
       const endMin = eh * 60 + em;
@@ -1883,11 +1949,13 @@
     function renderSportView() {
       const prog = getActiveSportProgram();
       const today = getTodayStr();
-      const todayLogs = state.sport.logs.filter(l => l.date === today);
+      const logs = Array.isArray(state.sport.logs) ? state.sport.logs : [];
+      const todayLogs = logs.filter(l => l && l.date === today);
       const totalTodayReps = todayLogs.reduce((acc, l) => acc + (Number(l.qty) || 0), 0);
 
       return `
         <div class="space-y-4">
+          <!-- Sélecteur de programme -->
           <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold uppercase text-slate-500 dark:text-[#94a3b8]">Programme actif</span>
@@ -1901,6 +1969,7 @@
             </select>
           </div>
 
+          <!-- Minuteur horaire -->
           <div class="p-4 rounded-3xl bg-gradient-to-br from-flow-purple/20 via-white dark:via-night-card to-flow-sky/15 border border-flow-purple/35 flex items-center justify-between gap-3">
             <div>
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-flow-purple dark:text-flow-sky">Prochaine série dans</div>
@@ -1915,6 +1984,7 @@
             </div>
           </div>
 
+          <!-- En-tête Exercices -->
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold">Exercices</h2>
             <button onclick="openExerciseEditor(null)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-flow-purple to-flow-blue text-white text-xs font-extrabold shadow">
@@ -1922,11 +1992,13 @@
             </button>
           </div>
 
+          <!-- Cartes d'exercices -->
           <div class="space-y-3">
             ${prog.exercises.map(ex => {
               const acc = SPORT_ACCENTS[ex.accent] || SPORT_ACCENTS.purple;
+              const exNameLower = String(ex.name || '').toLowerCase();
               const doneQty = todayLogs
-                .filter(l => l.exerciseId === ex.id || l.name.toLowerCase() === ex.name.toLowerCase())
+                .filter(l => l.exerciseId === ex.id || String(l.name || '').toLowerCase() === exNameLower)
                 .reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
               const goal = ex.dailyGoal || 100;
               const pct = Math.min(100, Math.round((doneQty / goal) * 100));
@@ -1967,6 +2039,7 @@
             }).join('')}
           </div>
 
+          <!-- Historique du jour -->
           <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold">Séries du jour</h3>
@@ -2082,8 +2155,12 @@
     function confirmImportJSON() {
       try {
         const parsed = JSON.parse(document.getElementById('import-json-box').value.trim());
-        if (!parsed.templates || !parsed.sport) throw new Error('Invalid');
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
         state = { ...state, ...parsed };
+        if (!Array.isArray(state.templates) || state.templates.length === 0) {
+          state.templates = getDefaultTemplates();
+        }
+        normalizeSportState();
         saveState();
         closeModal();
         render();
@@ -2165,7 +2242,8 @@
         });
       }
 
-      const periodLogs = state.sport.logs.filter(l => l.date >= startStr && l.date <= endStr);
+      const logs = Array.isArray(state.sport.logs) ? state.sport.logs : [];
+      const periodLogs = logs.filter(l => l.date >= startStr && l.date <= endStr);
       const totalsByEx = {};
       periodLogs.forEach(l => {
         if (!totalsByEx[l.name]) totalsByEx[l.name] = { name: l.name, icon: l.icon, unit: l.unit || 'reps', total: 0 };
@@ -2301,8 +2379,10 @@
       applyThemeClass();
 
       const rStats = computeRoutineStats();
-      document.getElementById('header-streak-count').textContent = `${rStats.current} j`;
-      document.getElementById('header-subtitle').textContent = formatHumanDate(state.selectedRoutineDate);
+      const streakEl = document.getElementById('header-streak-count');
+      if (streakEl) streakEl.textContent = `${rStats.current} j`;
+      const subEl = document.getElementById('header-subtitle');
+      if (subEl) subEl.textContent = formatHumanDate(state.selectedRoutineDate);
 
       ['routine', 'templates', 'sport', 'stats'].forEach(t => {
         const btn = document.getElementById(`nav-btn-${t}`);
@@ -2314,10 +2394,19 @@
       });
 
       const main = document.getElementById('main-content');
-      if (state.activeTab === 'routine') main.innerHTML = renderRoutineView();
-      else if (state.activeTab === 'templates') main.innerHTML = renderTemplatesView();
-      else if (state.activeTab === 'sport') main.innerHTML = renderSportView();
-      else if (state.activeTab === 'stats') main.innerHTML = renderStatsView();
+      if (!main) return;
+
+      try {
+        if (state.activeTab === 'routine') main.innerHTML = renderRoutineView();
+        else if (state.activeTab === 'templates') main.innerHTML = renderTemplatesView();
+        else if (state.activeTab === 'sport') main.innerHTML = renderSportView();
+        else if (state.activeTab === 'stats') main.innerHTML = renderStatsView();
+      } catch (err) {
+        console.error('Erreur affichage onglet:', err);
+        normalizeSportState();
+        saveState();
+        if (state.activeTab === 'sport') main.innerHTML = renderSportView();
+      }
 
       updateAppBadge();
     }
@@ -2352,9 +2441,10 @@
       if (cdEl) cdEl.textContent = getSportCountdownText();
 
       const now = new Date();
-      if (state.sport.activeDays.includes(now.getDay())) {
-        const [sh, sm] = state.sport.startHour.split(':').map(Number);
-        const [eh, em] = state.sport.endHour.split(':').map(Number);
+      const activeDays = Array.isArray(state.sport.activeDays) ? state.sport.activeDays : [1, 2, 3, 4, 5, 6, 0];
+      if (activeDays.includes(now.getDay())) {
+        const [sh, sm] = String(state.sport.startHour || '08:00').split(':').map(Number);
+        const [eh, em] = String(state.sport.endHour || '21:00').split(':').map(Number);
         const nowMin = now.getHours() * 60 + now.getMinutes();
         const startMin = sh * 60 + sm;
         const endMin = eh * 60 + em;

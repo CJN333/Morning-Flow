@@ -1,0 +1,534 @@
+<!-- ... existing code ... -->
+  <!-- Icône SVG intégrée pour l'écran d'accueil iOS -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%230b0d14'/%3E%3Ccircle cx='256' cy='256' r='160' fill='url(%23g)' opacity='0.22'/%3E%3Ccircle cx='256' cy='256' r='115' fill='url(%23g)'/%3E%3Cpath d='M256 175v81l54 32' stroke='%23f8fafc' stroke-width='26' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MorningFlow%22%2C%22short_name%22%3A%22MorningFlow%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0d14%22%2C%22theme_color%22%3A%22%230b0d14%22%7D" />
+
+  <!-- Tailwind CSS -->
+<!-- ... existing code ... -->
+    /* ==========================================================================
+       1. CONFIGURATION & ÉTAT GLOBAL DE L'APPLICATION
+       ========================================================================== */
+    const STORAGE_KEY = 'morningflow_app_v3';
+
+    const EMOJI_PRESETS = [
+      '🚿', '🧴', '🪥', '👕', '🍱', '🔑', '🎒', '☕', '🥐', '🥗',
+      '💧', '⏰', '🛏️', '🧘', '🥣', '🍳', '💊', '🏃', '🏋️', '📖',
+      '✍️', '🎧', '☀️', '🌿', '🧠', '📵', '💻', '💼', '🎯', '✨',
+      '💪', '🔥', '🦵', '⚡', '🤸', '🥊', '🚴', '🏊', '🧊', '✅'
+    ];
+
+    const SPORT_ICONS = ['💪', '🔥', '🦵', '🧘', '🏋️', '⚡', '🤸', '🏃', '🥊', '🎯', '🚴', '⏱️'];
+
+    // Extraction sûre du premier graphème (préserve les émojis composés iOS : 🏋️‍♂️, 💪🏽, 🪥, etc.)
+    function extractFirstGrapheme(inputStr, fallback = '✨') {
+      const trimmed = (inputStr || '').trim();
+      if (!trimmed) return fallback;
+      try {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+          const segmenter = new Intl.Segmenter('fr', { granularity: 'grapheme' });
+          const iterator = segmenter.segment(trimmed)[Symbol.iterator]();
+          const first = iterator.next();
+          if (first && !first.done && first.value && first.value.segment) {
+            return first.value.segment;
+          }
+        }
+      } catch (e) {}
+      const chars = Array.from(trimmed);
+      return chars.length > 0 ? chars[0] : fallback;
+    }
+
+    // Composant universel de sélection d'émoji (Clavier libre iPhone + suggestions rapides)
+    function renderUniversalEmojiPicker({ idPrefix, currentEmoji, suggestions = EMOJI_PRESETS, onChangeFnName, label = 'Icône / Émoji (clavier libre iPhone)' }) {
+      const safeEmoji = escapeHtml(currentEmoji || '✨');
+      return `
+        <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="${idPrefix}-input" class="text-[11px] font-bold text-slate-500 dark:text-[#94a3b8]">${label}</label>
+            <span class="text-[10px] font-semibold text-flow-purple dark:text-flow-sky">Tous émojis iOS compatibles</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div id="${idPrefix}-preview" class="w-12 h-12 rounded-2xl bg-white dark:bg-night-card border-2 border-flow-purple/50 flex items-center justify-center text-2xl shrink-0 shadow-sm">
+              ${safeEmoji}
+            </div>
+            <input
+              id="${idPrefix}-input"
+              type="text"
+              value="${safeEmoji}"
+              placeholder="😀 Tape n'importe quel émoji..."
+              onfocus="this.select()"
+              oninput="${onChangeFnName}(this.value, '${idPrefix}')"
+              class="flex-1 min-w-0 h-12 px-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple"
+            />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            ${suggestions.map(em => `
+              <button
+                type="button"
+                onclick="applySuggestionEmoji('${em}', '${idPrefix}', '${onChangeFnName}')"
+                class="w-9 h-9 rounded-xl bg-white dark:bg-night-card border border-slate-200/80 dark:border-night-border flex items-center justify-center text-lg shrink-0 active:scale-90 transition hover:border-flow-purple"
+              >
+                ${em}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function applySuggestionEmoji(emoji, idPrefix, onChangeFnName) {
+      const inp = document.getElementById(`${idPrefix}-input`);
+      if (inp) inp.value = emoji;
+      if (typeof window[onChangeFnName] === 'function') {
+        window[onChangeFnName](emoji, idPrefix);
+      }
+    }
+
+    function syncEmojiPreviewDOM(idPrefix, emoji) {
+      const prev = document.getElementById(`${idPrefix}-preview`);
+      if (prev) prev.textContent = emoji;
+    }
+
+    const SPORT_ACCENTS = {
+<!-- ... existing code ... -->
+    function loadState() {
+      try {
+        // Recherche rétrocompatible de toute sauvegarde MorningFlow existante dans localStorage
+        const knownKeys = [
+          STORAGE_KEY,
+          'morningflow_state_v2',
+          'morningflow_state_v1',
+          'morningflow_v3_data',
+          'morningflow_v2_data',
+          'morningflow_v1',
+          'morningflow_data'
+        ];
+        let raw = null;
+        for (const k of knownKeys) {
+          const val = localStorage.getItem(k);
+          if (val) {
+            raw = val;
+            break;
+          }
+        }
+        if (!raw) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.toLowerCase().includes('morningflow')) {
+              const val = localStorage.getItem(k);
+              if (val) {
+                raw = val;
+                break;
+              }
+            }
+          }
+        }
+
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            routineHistory: parsed.routineHistory || parsed.history || {},
+            sport: {
+              ...state.sport,
+              ...(parsed.sport || {}),
+              activeDays: (parsed.sport && Array.isArray(parsed.sport.activeDays))
+                ? parsed.sport.activeDays
+                : [1, 2, 3, 4, 5, 6, 0],
+              programs: (parsed.sport && Array.isArray(parsed.sport.programs) && parsed.sport.programs.length)
+                ? parsed.sport.programs
+                : getDefaultSportPrograms(),
+              logs: (parsed.sport && parsed.sport.logs) ? parsed.sport.logs : []
+            },
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+
+          if (parsed.sport && Array.isArray(parsed.sport.exercises) && parsed.sport.exercises.length && !parsed.sport.programs) {
+            state.sport.programs[0].exercises = parsed.sport.exercises.map(ex => ({
+              id: ex.id,
+              name: ex.name,
+              defaultQty: ex.defaultReps || ex.defaultQty || 10,
+              unit: ex.unit || 'reps',
+              dailyGoal: ex.dailyGoal || (ex.defaultReps || 10) * 5,
+              icon: ex.icon || '💪',
+              accent: ex.accent || 'purple'
+            }));
+          }
+
+          if (!['routine', 'templates', 'sport', 'stats'].includes(state.activeTab)) {
+            state.activeTab = 'routine';
+          }
+        } else {
+          state.templates = getDefaultTemplates();
+          state.weeklySchedule = getDefaultWeeklySchedule();
+          state.sport.programs = getDefaultSportPrograms();
+        }
+
+        // Support des liens directs (ex: ?tab=sport ou ?tab=models pour Raccourcis iOS)
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam === 'models') state.activeTab = 'templates';
+        else if (['routine', 'templates', 'sport', 'stats'].includes(tabParam)) {
+          state.activeTab = tabParam;
+        }
+
+        if (!state.templates || state.templates.length === 0) {
+          state.templates = getDefaultTemplates();
+          state.weeklySchedule = getDefaultWeeklySchedule();
+        }
+        if (!state.sport.programs || state.sport.programs.length === 0) {
+          state.sport.programs = getDefaultSportPrograms();
+        }
+        if (!state.sport.programs.some(p => p.id === state.sport.activeProgramId)) {
+          state.sport.activeProgramId = state.sport.programs[0].id;
+        }
+        state.selectedRoutineDate = getTodayStr();
+        state.statsOffset = 0;
+        saveState();
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+        state.templates = getDefaultTemplates();
+        state.weeklySchedule = getDefaultWeeklySchedule();
+        state.sport.programs = getDefaultSportPrograms();
+      }
+    }
+<!-- ... existing code ... -->
+    function openAddOneOffStepModal(dateStr) {
+      window.onOneOffEmojiChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, '✨');
+        document.getElementById('oneoff-emoji-val').value = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
+      const html = `
+        <div class="p-5 pb-safe space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">Ajouter une étape pour ce jour</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
+          </div>
+
+          <input type="hidden" id="oneoff-emoji-val" value="✨" />
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'oneoff-emoji',
+            currentEmoji: '✨',
+            onChangeFnName: 'onOneOffEmojiChange',
+            label: 'Émoji de l’étape'
+          })}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom de l’étape</label>
+            <input id="oneoff-title" type="text" placeholder="Ex: Préparer sac de sport" class="w-full h-12 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple" />
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-500 dark:text-[#94a3b8]">Durée (minutes) :</span>
+            <input id="oneoff-mins" type="number" min="1" max="120" value="5" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold text-center" />
+          </div>
+          <button onclick="confirmAddOneOffStep('${dateStr}')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm shadow-lg">
+            Ajouter à la routine du jour
+          </button>
+        </div>
+      `;
+      openModalWithHTML(html);
+    }
+
+    function confirmAddOneOffStep(dateStr) {
+      const title = (document.getElementById('oneoff-title').value || '').trim();
+      if (!title) {
+        showToast('Saisis un titre pour l’étape', 'error');
+        return;
+      }
+      const rawInp = document.getElementById('oneoff-emoji-input')?.value || document.getElementById('oneoff-emoji-val')?.value || '✨';
+      const emoji = extractFirstGrapheme(rawInp, '✨');
+      const mins = Math.max(1, parseInt(document.getElementById('oneoff-mins').value, 10) || 5);
+
+      const current = getRoutineForDate(dateStr);
+      const updatedSteps = [
+        ...current.steps,
+        { id: generateId('oneoff'), emoji, title, durationSec: mins * 60, note: '' }
+      ];
+
+      state.dayOverrides[dateStr] = {
+        templateId: current.templateId,
+        customName: current.name,
+        icon: current.icon,
+        steps: updatedSteps
+      };
+
+      closeModal();
+      saveState();
+      render();
+      showToast('Étape ajoutée pour ce jour', 'success');
+    }
+
+    function openEditDayStepModal(dateStr, stepId) {
+      const current = getRoutineForDate(dateStr);
+      const step = current.steps.find(s => s.id === stepId);
+      if (!step) return;
+      const mins = Math.max(1, Math.round((step.durationSec || 60) / 60));
+
+      window.onEditDayStepEmojiChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, step.emoji || '✨');
+        document.getElementById('edit-day-emoji-val').value = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
+      const html = `
+        <div class="p-5 pb-safe space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-flow-sky">${formatHumanDate(dateStr)}</span>
+              <h3 class="text-base font-extrabold">Modifier l’étape du jour</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
+          </div>
+
+          <input type="hidden" id="edit-day-emoji-val" value="${escapeHtml(step.emoji)}" />
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'edit-day-emoji',
+            currentEmoji: step.emoji,
+            onChangeFnName: 'onEditDayStepEmojiChange',
+            label: 'Émoji de l’étape'
+          })}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom de l’étape</label>
+            <input id="edit-day-title" type="text" value="${escapeHtml(step.title)}" class="w-full h-12 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple" />
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-500 dark:text-[#94a3b8]">Durée (minutes) :</span>
+            <input id="edit-day-mins" type="number" min="1" max="120" value="${mins}" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold text-center" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="deleteDayStep('${dateStr}', '${step.id}')" class="px-4 py-3.5 rounded-2xl bg-rose-500/15 text-rose-500 font-extrabold text-xs">
+              🗑️ Retirer
+            </button>
+            <button onclick="saveEditDayStep('${dateStr}', '${step.id}')" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-xs shadow-lg">
+              Enregistrer
+            </button>
+          </div>
+        </div>
+      `;
+      openModalWithHTML(html);
+    }
+
+    function saveEditDayStep(dateStr, stepId) {
+      const title = (document.getElementById('edit-day-title').value || '').trim();
+      if (!title) {
+        showToast('Le titre est requis', 'error');
+        return;
+      }
+      const rawInp = document.getElementById('edit-day-emoji-input')?.value || document.getElementById('edit-day-emoji-val')?.value || '✨';
+      const emoji = extractFirstGrapheme(rawInp, '✨');
+      const mins = Math.max(1, parseInt(document.getElementById('edit-day-mins').value, 10) || 1);
+
+      const current = getRoutineForDate(dateStr);
+      const updatedSteps = current.steps.map(s =>
+        s.id === stepId ? { ...s, emoji, title, durationSec: mins * 60 } : s
+      );
+
+      state.dayOverrides[dateStr] = {
+        templateId: current.templateId,
+        customName: current.name,
+        icon: current.icon,
+        steps: updatedSteps
+      };
+
+      closeModal();
+      saveState();
+      render();
+      showToast('Étape modifiée pour ce jour', 'success');
+    }
+<!-- ... existing code ... -->
+    function renderTemplateEditorModal() {
+      if (!editorDraft) return;
+
+      window.onDraftTemplateIconChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, editorDraft.icon || '✨');
+        editorDraft.icon = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
+      const html = `
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
+          <h3 class="text-base font-extrabold">${editorDraft.isNew ? 'Créer un modèle' : 'Modifier le modèle'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'tpl-icon',
+            currentEmoji: editorDraft.icon,
+            onChangeFnName: 'onDraftTemplateIconChange',
+            label: 'Émoji du modèle'
+          })}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom du modèle</label>
+            <input type="text" value="${escapeHtml(editorDraft.name)}" oninput="editorDraft.name = this.value" placeholder="Nom du modèle" class="w-full h-12 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold focus:outline-none focus:border-flow-purple" />
+          </div>
+
+          <!-- Sélection rapide des jours de répétition auto pour ce modèle -->
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Répétition automatique les :</label>
+            <div class="grid grid-cols-7 gap-1.5">
+              ${DAYS_FR.map(d => {
+                const isSelected = (editorDraft.assignedDays || []).includes(d.id);
+                return `
+                  <button type="button" onclick="toggleDraftDay(${d.id})" class="py-2 rounded-xl text-xs font-extrabold border transition ${
+                    isSelected
+                      ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white border-transparent'
+                      : 'bg-slate-100 dark:bg-night-bg border-slate-200 dark:border-night-border text-slate-500'
+                  }">
+                    ${d.short}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-slate-500 dark:text-[#94a3b8]">Étapes (${editorDraft.steps.length})</span>
+              <button onclick="addStepToDraft()" class="text-xs font-extrabold text-flow-purple dark:text-flow-sky">+ Ajouter une étape</button>
+            </div>
+
+            ${editorDraft.steps.map((s, idx) => {
+              const mins = Math.max(1, Math.round((s.durationSec || 60) / 60));
+              return `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2">
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value="${escapeHtml(s.emoji)}"
+                      placeholder="😀"
+                      onfocus="this.select()"
+                      oninput="updateDraftStepEmoji(${idx}, this.value)"
+                      title="Tape n'importe quel émoji"
+                      class="w-12 h-10 rounded-xl bg-white dark:bg-night-card border border-flow-purple/40 text-center text-xl shrink-0 focus:outline-none focus:border-flow-purple"
+                    />
+                    <input type="text" value="${escapeHtml(s.title)}" oninput="editorDraft.steps[${idx}].title = this.value" placeholder="Action (ex: Se laver)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-bold" />
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="moveDraftStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↑</button>
+                      <button onclick="moveDraftStep(${idx}, 1)" ${idx === editorDraft.steps.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↓</button>
+                      <button onclick="removeDraftStep(${idx})" class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 font-bold text-xs">✕</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="text-slate-400">⏱</span>
+                    <input type="number" min="1" max="180" value="${mins}" oninput="editorDraft.steps[${idx}].durationSec = Math.max(1, parseInt(this.value,10)||1)*60" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border font-bold text-center" />
+                    <span class="text-slate-400">min</span>
+                    <input type="text" value="${escapeHtml(s.note || '')}" oninput="editorDraft.steps[${idx}].note = this.value" placeholder="Note optionnelle..." class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs" />
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 dark:border-night-border flex gap-2 shrink-0 pb-safe">
+          ${!editorDraft.isNew ? `<button onclick="deleteTemplate('${editorDraft.id}')" class="px-4 py-3 rounded-2xl bg-rose-500/15 text-rose-500 font-extrabold text-xs">🗑️ Suppr.</button>` : ''}
+          <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg font-bold text-xs text-slate-500">Annuler</button>
+          <button onclick="saveTemplateDraft()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-xs shadow-lg">Enregistrer</button>
+        </div>
+      `;
+      openModalWithHTML(html);
+    }
+
+    function updateDraftStepEmoji(idx, rawVal) {
+      if (!editorDraft || !editorDraft.steps[idx]) return;
+      const trimmed = (rawVal || '').trim();
+      if (!trimmed) return;
+      editorDraft.steps[idx].emoji = extractFirstGrapheme(trimmed, '✨');
+    }
+<!-- ... existing code ... -->
+    function renderExerciseEditorModal() {
+      const d = exerciseEditorDraft;
+      if (!d) return;
+
+      window.onExerciseEmojiChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, d.icon || '💪');
+        exerciseEditorDraft.icon = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
+      const html = `
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
+          <h3 class="text-base font-extrabold">${d.isNew ? '+ Nouvel exercice' : '✏️ Modifier / Remplacer l’exercice'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom de l’exercice</label>
+            <input type="text" value="${escapeHtml(d.name)}" oninput="exerciseEditorDraft.name = this.value" placeholder="Ex: Tractions, Burpees, Fentes, Gainage..." class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold focus:outline-none focus:border-flow-purple" />
+          </div>
+
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'ex-icon',
+            currentEmoji: d.icon,
+            suggestions: SPORT_ICONS,
+            onChangeFnName: 'onExerciseEmojiChange',
+            label: 'Émoji de l’exercice'
+          })}
+
+          <div class="grid grid-cols-2 gap-3">
+<!-- ... existing code ... -->
+    function openSportProgramsManagerModal() {
+      const progs = state.sport.programs;
+      const html = `
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
+          <h3 class="text-base font-extrabold">Mes Programmes Sport</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-3 flex-1">
+          ${progs.map((p, idx) => `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2.5">
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  value="${escapeHtml(p.icon)}"
+                  placeholder="🔥"
+                  onfocus="this.select()"
+                  oninput="updateSportProgramEmoji(${idx}, this.value)"
+                  title="Tape n'importe quel émoji"
+                  class="w-12 h-10 rounded-xl bg-white dark:bg-night-card border border-flow-purple/40 text-center text-xl shrink-0 focus:outline-none focus:border-flow-purple"
+                />
+                <input type="text" value="${escapeHtml(p.name)}" oninput="updateSportProgramField(${idx}, 'name', this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-extrabold" />
+                <button onclick="deleteSportProgram('${p.id}')" class="w-9 h-10 rounded-xl bg-rose-500/10 text-rose-500 font-bold text-xs">✕</button>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>${p.exercises.length} exercice${p.exercises.length > 1 ? 's' : ''}</span>
+                <button onclick="state.sport.activeProgramId='${p.id}'; saveState(); openExercisesManagerModal();" class="font-extrabold text-flow-purple dark:text-flow-sky">
+                  Éditer les exercices →
+                </button>
+              </div>
+            </div>
+          `).join('')}
+
+          <button onclick="createNewSportProgram()" class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-night-border text-xs font-extrabold text-flow-purple dark:text-flow-sky">
+            + Créer un nouveau programme sport
+          </button>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 dark:border-night-border shrink-0 pb-safe">
+          <button onclick="closeModal(); saveState(); render();" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm">
+            Valider
+          </button>
+        </div>
+      `;
+      openModalWithHTML(html);
+    }
+
+    function updateSportProgramEmoji(idx, rawVal) {
+      if (!state.sport.programs[idx]) return;
+      const trimmed = (rawVal || '').trim();
+      if (!trimmed) return;
+      state.sport.programs[idx].icon = extractFirstGrapheme(trimmed, '🔥');
+      saveState();
+    }
+
+    function updateSportProgramField(idx, field, val) {
+<!-- ... existing code ... -->

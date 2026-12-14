@@ -91,7 +91,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      color: #ffffff;
       box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
     }
 
@@ -680,11 +680,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 600;
       padding: 4px 0;
+      transition: color 0.15s ease;
     }
 
     .nav-btn.active {
@@ -692,8 +693,24 @@
     }
 
     .nav-icon {
-      font-size: 21px;
-      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      line-height: 1;
+    }
+
+    .nav-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-btn.active .nav-icon svg {
+      transform: translateY(-1px);
+      filter: drop-shadow(0 0 8px rgba(192, 132, 252, 0.45));
     }
 
     /* Modal */
@@ -785,7 +802,18 @@
 
   <header class="app-header">
     <div class="brand">
-      <div class="brand-logo">🌅</div>
+      <div class="brand-logo">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v8"/>
+          <path d="m4.93 10.93 1.41 1.41"/>
+          <path d="M2 18h2"/>
+          <path d="M20 18h2"/>
+          <path d="m19.07 10.93-1.41 1.41"/>
+          <path d="M22 22H2"/>
+          <path d="m8 6 4-4 4 4"/>
+          <path d="M16 18a4 4 0 0 0-8 0"/>
+        </svg>
+      </div>
       <div>
         <div class="brand-title">MorningFlow</div>
         <div class="brand-sub" id="header-date-label">Prêt pour ta journée</div>
@@ -983,19 +1011,52 @@
   <!-- ==================== BOTTOM NAVIGATION ==================== -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-routine" onclick="switchTab('routine')">
-      <span class="nav-icon">🌅</span>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v8"/>
+          <path d="m4.93 10.93 1.41 1.41"/>
+          <path d="M2 18h2"/>
+          <path d="M20 18h2"/>
+          <path d="m19.07 10.93-1.41 1.41"/>
+          <path d="M22 22H2"/>
+          <path d="m8 6 4-4 4 4"/>
+          <path d="M16 18a4 4 0 0 0-8 0"/>
+        </svg>
+      </span>
       <span>Routine</span>
     </button>
     <button class="nav-btn" id="nav-models" onclick="switchTab('models')">
-      <span class="nav-icon">📋</span>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+          <polyline points="2 17 12 22 22 17"/>
+          <polyline points="2 12 12 17 22 12"/>
+        </svg>
+      </span>
       <span>Modèles</span>
     </button>
     <button class="nav-btn" id="nav-sport" onclick="switchTab('sport')">
-      <span class="nav-icon">💪</span>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6.5 6.5 11 11"/>
+          <path d="m21 21-1-1"/>
+          <path d="m3 3 1 1"/>
+          <path d="m18 22 4-4"/>
+          <path d="m2 6 4-4"/>
+          <path d="m3 10 7-7"/>
+          <path d="m14 21 7-7"/>
+        </svg>
+      </span>
       <span>Sport</span>
     </button>
     <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
-      <span class="nav-icon">📊</span>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </span>
       <span>Stats</span>
     </button>
   </nav>
@@ -1235,9 +1296,9 @@
 
 const STORAGE_KEY = "morningflow_app_v3";
 const DAYS_LABELS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Lun -> Dim
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-const ROUTINE_EMOJI_SUGGESTIONS = ["🚿", "🧴", "🪥", "👕", "🍱", "🎒", "☕", "🥐", "🍳", "💧", "🧘", "💊", "🧴", "👟", "🔑"];
+const ROUTINE_EMOJI_SUGGESTIONS = ["🚿", "🧴", "🪥", "👕", "🍱", "🎒", "☕", "🥐", "🍳", "💧", "🧘", "💊", "👟", "🔑"];
 const SPORT_EMOJI_SUGGESTIONS = ["💪", "🪑", "🦵", "🔥", "🏋️", "🤸", "🏃", "🚴", "🧘", "🥊", "⏱️", "⚡", "🎯", "🏆"];
 
 function uid(prefix = "id") {
@@ -1263,7 +1324,7 @@ function getDefaultTemplates() {
       id: "tpl_semaine",
       name: "Routine Semaine",
       emoji: "💼",
-      days: [1, 2, 4, 5], // Lun, Mar, Jeu, Ven
+      days: [1, 2, 4, 5],
       steps: [
         { id: uid("st"), emoji: "🚿", title: "Se laver", duration: 10 },
         { id: uid("st"), emoji: "🧴", title: "Se laver les cheveux", duration: 8 },
@@ -1277,7 +1338,7 @@ function getDefaultTemplates() {
       id: "tpl_rapide",
       name: "Routine Rapide (Sans cheveux)",
       emoji: "⚡",
-      days: [3], // Mercredi
+      days: [3],
       steps: [
         { id: uid("st"), emoji: "🚿", title: "Se laver", duration: 8 },
         { id: uid("st"), emoji: "🪥", title: "Se brosser les dents", duration: 3 },
@@ -1303,7 +1364,7 @@ function getDefaultTemplates() {
       id: "tpl_weekend",
       name: "Week-end",
       emoji: "🌴",
-      days: [6, 0], // Sam, Dim
+      days: [6, 0],
       steps: [
         { id: uid("st"), emoji: "🚿", title: "Se laver", duration: 10 },
         { id: uid("st"), emoji: "🧴", title: "Se laver les cheveux", duration: 8 },
@@ -1343,11 +1404,11 @@ function getDefaultSportPrograms() {
 function getDefaultState() {
   return {
     templates: getDefaultTemplates(),
-    dayOverrides: {}, // { "2026-12-14": { templateId, steps: [{id, emoji, title, duration, done}] } }
-    executionMode: "free", // "free" | "guided"
+    dayOverrides: {},
+    executionMode: "free",
     sportPrograms: getDefaultSportPrograms(),
     activeSportProgramId: "prog_classique",
-    sportLogs: [], // [{ id, date, time, exerciseId, name, emoji, qty, unit }]
+    sportLogs: [],
     sportSettings: {
       startHour: "08:00",
       endHour: "21:00",
@@ -1397,18 +1458,15 @@ function saveState() {
   updateAppBadge();
 }
 
-// Runtime state
 let selectedDate = getLocalDateStr();
 let currentTab = "routine";
 let statsPeriod = "day";
 let statsOffset = 0;
 
-// Timers state
 let guidedTimer = { stepId: null, remainingSec: 0, running: false };
-let freeTimers = {}; // { stepId: { remainingSec, running } }
+let freeTimers = {};
 let lastChimeSlot = null;
 
-// Modal editing context
 let stepModalCtx = { mode: "day", stepId: null };
 let editingTemplateId = null;
 let tempTemplateDraft = null;
@@ -1656,7 +1714,6 @@ function addMinuteGuided(stepId, defaultMin) {
 }
 
 function renderRoutineTab() {
-  // Header date
   const [y, m, d] = selectedDate.split("-").map(Number);
   const dtObj = new Date(y, m - 1, d);
   const dateFmt = dtObj.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" });
@@ -1666,17 +1723,14 @@ function renderRoutineTab() {
   const steps = ensureDaySteps(selectedDate);
   const currentTplId = state.dayOverrides[selectedDate]?.templateId || "";
 
-  // Populate template selector
   const sel = document.getElementById("day-template-select");
   sel.innerHTML = state.templates.map(t =>
     `<option value="${t.id}" ${t.id === currentTplId ? "selected" : ""}>${t.emoji} ${t.name}</option>`
   ).join("");
 
-  // Mode buttons
   document.getElementById("mode-btn-free").classList.toggle("active", state.executionMode === "free");
   document.getElementById("mode-btn-guided").classList.toggle("active", state.executionMode === "guided");
 
-  // Progress & ETA
   const total = steps.length;
   const doneCount = steps.filter(s => s.done).length;
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
@@ -1881,7 +1935,6 @@ function saveTemplateModal() {
   tempTemplateDraft.name = name;
   tempTemplateDraft.emoji = emoji;
 
-  // Ensure each day of week belongs to at most one template
   state.templates.forEach(t => {
     if (t.id !== tempTemplateDraft.id) {
       t.days = t.days.filter(d => !tempTemplateDraft.days.includes(d));
@@ -2080,7 +2133,6 @@ function renderSportTab() {
     }).join("");
   }
 
-  // Today log list
   const totalToday = todayLogs.reduce((a, b) => a + b.qty, 0);
   document.getElementById("sport-today-total-badge").textContent = `${totalToday} au total`;
 
@@ -2258,7 +2310,6 @@ function computeStreaks() {
     prev = dStr;
   }
 
-  // Current streak ending today or yesterday
   const today = getLocalDateStr();
   const yesterday = addDaysToDateStr(today, -1);
   let current = 0;
@@ -2292,7 +2343,6 @@ function renderStatsTab() {
   document.getElementById("stat-best-streak").textContent = streaks.best;
   document.getElementById("stat-total-routines").textContent = streaks.totalCompleted;
 
-  // 14-day calendar
   const today = getLocalDateStr();
   const calWrap = document.getElementById("streak-calendar-14");
   let calHTML = "";
@@ -2309,7 +2359,6 @@ function renderStatsTab() {
   }
   calWrap.innerHTML = calHTML;
 
-  // Sport Analytics Period Range
   const now = new Date();
   let startStr = today;
   let endStr = today;
@@ -2322,13 +2371,12 @@ function renderStatsTab() {
     endStr = target;
     const [y, m, d] = target.split("-").map(Number);
     label = statsOffset === 0 ? "Aujourd'hui" : new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
-    // Hourly buckets 08h..21h
     for (let h = 8; h <= 21; h += 2) {
       buckets.push({ label: `${h}h`, match: log => log.date === target && parseInt(log.time.slice(0, 2), 10) >= h && parseInt(log.time.slice(0, 2), 10) < h + 2 });
     }
   } else if (statsPeriod === "week") {
     const ref = new Date(now.getFullYear(), now.getMonth(), now.getDate() + statsOffset * 7);
-    const dow = (ref.getDay() + 6) % 7; // Monday = 0
+    const dow = (ref.getDay() + 6) % 7;
     const mon = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - dow);
     startStr = getLocalDateStr(mon);
     endStr = addDaysToDateStr(startStr, 6);
@@ -2393,7 +2441,6 @@ function renderStatsTab() {
     `).join("");
   }
 
-  // Bar Chart
   const chartEl = document.getElementById("sport-bar-chart");
   const values = buckets.map(b => filteredLogs.filter(b.match).reduce((a, l) => a + l.qty, 0));
   const maxVal = Math.max(1, ...values);
@@ -2414,7 +2461,6 @@ function renderStatsTab() {
 function reloadDefaultTemplatesOnly() {
   if (!confirm("Charger les 4 modèles de routine par défaut (Routine Semaine, Rapide, Télétravail, Week-end) ? Ton historique sport et tes streaks seront conservés.")) return;
   state.templates = getDefaultTemplates();
-  // Refresh today's override if not started
   const today = getLocalDateStr();
   if (!state.dayOverrides[today] || !state.dayOverrides[today].steps.some(s => s.done)) {
     delete state.dayOverrides[today];
@@ -2475,7 +2521,6 @@ function escapeHtml(str) {
 
 /* ==================== REAL-TIME TICKER (1s) ==================== */
 setInterval(() => {
-  // 1. Guided timer
   if (guidedTimer.running && guidedTimer.remainingSec > 0) {
     guidedTimer.remainingSec--;
     if (guidedTimer.remainingSec === 0) {
@@ -2488,7 +2533,6 @@ setInterval(() => {
     }
   }
 
-  // 2. Free timers
   let anyFreeRunning = false;
   Object.keys(freeTimers).forEach(stepId => {
     const ft = freeTimers[stepId];
@@ -2506,7 +2550,6 @@ setInterval(() => {
     renderRoutineTab();
   }
 
-  // 3. Sport Hourly Countdown
   const now = new Date();
   const [sh, sm] = state.sportSettings.startHour.split(":").map(Number);
   const [eh, em] = state.sportSettings.endHour.split(":").map(Number);

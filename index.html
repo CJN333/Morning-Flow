@@ -1,433 +1,127 @@
-<!DOCTYPE html>
-<html lang="fr" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  
-  <!-- Meta tags PWA pour iPhone / Safari -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MorningFlow" />
-  <meta name="theme-color" content="#0b0d14" />
-  <title>MorningFlow — Routine & Défi Sport Horaire</title>
-
+<!-- ... existing code ... -->
   <!-- Icône SVG intégrée pour l'écran d'accueil iOS -->
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%230b0d14'/%3E%3Ccircle cx='256' cy='256' r='160' fill='url(%23g)' opacity='0.22'/%3E%3Ccircle cx='256' cy='256' r='115' fill='url(%23g)'/%3E%3Cpath d='M256 175v81l54 32' stroke='%23f8fafc' stroke-width='26' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22MorningFlow%22%2C%22short_name%22%3A%22MorningFlow%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0d14%22%2C%22theme_color%22%3A%22%230b0d14%22%7D" />
 
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            night: {
-              bg: '#0b0d14',
-              card: '#141829',
-              cardHover: '#1b2038',
-              border: '#232946',
-            },
-            flow: {
-              purple: '#a855f7',
-              violet: '#c084fc',
-              blue: '#6366f1',
-              sky: '#38bdf8',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* Gestion des Safe Areas iOS et comportements tactiles natifs */
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-    }
-
-    html, body {
-      overscroll-behavior-y: none;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    input, textarea, select {
-      user-select: text;
-    }
-
-    .pt-safe {
-      padding-top: max(0.85rem, var(--sat));
-    }
-
-    .pb-safe {
-      padding-bottom: max(0.75rem, var(--sab));
-    }
-
-    .pb-nav-safe {
-      padding-bottom: calc(6.2rem + var(--sab));
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.95); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 22px rgba(168, 85, 247, 0.25); }
-      50% { box-shadow: 0 0 36px rgba(56, 189, 248, 0.45); }
-    }
-    .glow-active {
-      animation: pulseGlow 2.8s infinite ease-in-out;
-    }
-
-    .timer-ring-circle {
-      transition: stroke-dashoffset 0.35s linear;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-  </style>
-</head>
-<body class="bg-slate-50 text-slate-900 dark:bg-night-bg dark:text-[#f8fafc] font-sans antialiased transition-colors duration-300">
-
-  <!-- Conteneur Principal Mobile-First -->
-  <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col relative">
-    
-    <!-- Barre supérieure sticky -->
-    <header class="sticky top-0 z-30 bg-white/85 dark:bg-night-bg/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-night-border pt-safe transition-colors">
-      <div class="px-4 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-flow-purple to-flow-sky flex items-center justify-center shadow-md shadow-flow-purple/25">
-            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
-            </svg>
-          </div>
-          <span class="font-extrabold tracking-tight text-base bg-gradient-to-r from-flow-violet via-flow-purple to-flow-sky bg-clip-text text-transparent">MorningFlow</span>
-        </div>
-
-        <!-- Badges rapides : Reps Sport du jour + Streak Routine -->
-        <div class="flex items-center gap-2">
-          <button onclick="switchTab('sport')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-night-card border border-slate-200 dark:border-night-border active:scale-95 transition">
-            <span class="text-xs">💪</span>
-            <span id="header-sport-count" class="text-xs font-extrabold text-flow-purple dark:text-flow-sky">0</span>
-          </button>
-          <button onclick="switchTab('stats')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-night-card border border-slate-200 dark:border-night-border active:scale-95 transition">
-            <span class="text-xs">🔥</span>
-            <span id="header-streak-count" class="text-xs font-extrabold text-slate-800 dark:text-[#f8fafc]">0 j</span>
-          </button>
-        </div>
-      </div>
-      <!-- Jauge de progression globale de la routine -->
-      <div class="w-full h-1.5 bg-slate-200 dark:bg-night-card overflow-hidden">
-        <div id="global-progress-bar" class="h-full bg-gradient-to-r from-flow-purple via-flow-violet to-flow-sky transition-all duration-500 ease-out" style="width: 0%"></div>
-      </div>
-    </header>
-
-    <!-- Zone de contenu dynamique des 4 onglets -->
-    <main id="main-content" class="flex-1 px-4 pt-4 pb-nav-safe overflow-x-hidden"></main>
-
-    <!-- Barre de navigation fixe en bas (4 onglets) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-card/95 backdrop-blur-xl border-t border-slate-200 dark:border-night-border pb-safe">
-      <div class="max-w-lg mx-auto grid grid-cols-4 h-16 px-2 gap-1">
-        <button onclick="switchTab('routine')" id="nav-routine" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span class="text-[11px] font-bold">Routine</span>
-        </button>
-
-        <button onclick="switchTab('templates')" id="nav-templates" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span class="text-[11px] font-bold">Modèles</span>
-        </button>
-
-        <button onclick="switchTab('sport')" id="nav-sport" class="nav-btn relative flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
-          <span id="nav-sport-dot" class="hidden absolute top-2 right-5 w-2.5 h-2.5 rounded-full bg-flow-sky animate-ping"></span>
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          <span class="text-[11px] font-bold">Sport</span>
-        </button>
-
-        <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          <span class="text-[11px] font-bold">Stats</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Modale / Bottom Sheet universelle -->
-    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-      <div id="modal-box" class="w-full max-w-lg bg-white dark:bg-night-card border-t sm:border border-slate-200 dark:border-night-border rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop"></div>
-    </div>
-
-    <!-- Conteneur de notifications toast internes -->
-    <div id="toast-container" class="fixed top-16 left-4 right-4 z-50 flex flex-col items-center pointer-events-none gap-2"></div>
-  </div>
-
-  <script>
+<!-- ... existing code ... -->
     /* ==========================================================================
        1. CONFIGURATION & ÉTAT GLOBAL DE L'APPLICATION
        ========================================================================== */
     const STORAGE_KEY = 'morningflow_app_v3';
 
     const EMOJI_PRESETS = [
-      '🚿', '🧴', '🪥', '👕', '🍱', '🎒', '☕', '🥐', '💧', '⏰',
-      '🛏️', '🧘', '🥣', '🍳', '💊', '🏃', '🏋️', '📖', '✍️', '🎧',
-      '☀️', '🌿', '🧠', '📵', '💻', '💼', '🎯', '✨', '💪', '🔥'
+      '🚿', '🧴', '🪥', '👕', '🍱', '🔑', '🎒', '☕', '🥐', '🥗',
+      '💧', '⏰', '🛏️', '🧘', '🥣', '🍳', '💊', '🏃', '🏋️', '📖',
+      '✍️', '🎧', '☀️', '🌿', '🧠', '📵', '💻', '💼', '🎯', '✨',
+      '💪', '🔥', '🦵', '⚡', '🤸', '🥊', '🚴', '🏊', '🧊', '✅'
     ];
 
-    const SPORT_ICONS = ['💪', '🔥', '🦵', '🧘', '🏋️', '⚡', '🤸', '🏃', '🥊', '🎯'];
+    const SPORT_ICONS = ['💪', '🔥', '🦵', '🧘', '🏋️', '⚡', '🤸', '🏃', '🥊', '🎯', '🚴', '⏱️'];
+
+    // Extraction sûre du premier graphème (préserve les émojis composés iOS : 🏋️‍♂️, 💪🏽, 🪥, etc.)
+    function extractFirstGrapheme(inputStr, fallback = '✨') {
+      const trimmed = (inputStr || '').trim();
+      if (!trimmed) return fallback;
+      try {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+          const segmenter = new Intl.Segmenter('fr', { granularity: 'grapheme' });
+          const iterator = segmenter.segment(trimmed)[Symbol.iterator]();
+          const first = iterator.next();
+          if (first && !first.done && first.value && first.value.segment) {
+            return first.value.segment;
+          }
+        }
+      } catch (e) {}
+      const chars = Array.from(trimmed);
+      return chars.length > 0 ? chars[0] : fallback;
+    }
+
+    // Composant universel de sélection d'émoji (Clavier libre iPhone + suggestions rapides)
+    function renderUniversalEmojiPicker({ idPrefix, currentEmoji, suggestions = EMOJI_PRESETS, onChangeFnName, label = 'Icône / Émoji (clavier libre iPhone)' }) {
+      const safeEmoji = escapeHtml(currentEmoji || '✨');
+      return `
+        <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="${idPrefix}-input" class="text-[11px] font-bold text-slate-500 dark:text-[#94a3b8]">${label}</label>
+            <span class="text-[10px] font-semibold text-flow-purple dark:text-flow-sky">Tous émojis iOS compatibles</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div id="${idPrefix}-preview" class="w-12 h-12 rounded-2xl bg-white dark:bg-night-card border-2 border-flow-purple/50 flex items-center justify-center text-2xl shrink-0 shadow-sm">
+              ${safeEmoji}
+            </div>
+            <input
+              id="${idPrefix}-input"
+              type="text"
+              value="${safeEmoji}"
+              placeholder="😀 Tape n'importe quel émoji..."
+              onfocus="this.select()"
+              oninput="${onChangeFnName}(this.value, '${idPrefix}')"
+              class="flex-1 min-w-0 h-12 px-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple"
+            />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            ${suggestions.map(em => `
+              <button
+                type="button"
+                onclick="applySuggestionEmoji('${em}', '${idPrefix}', '${onChangeFnName}')"
+                class="w-9 h-9 rounded-xl bg-white dark:bg-night-card border border-slate-200/80 dark:border-night-border flex items-center justify-center text-lg shrink-0 active:scale-90 transition hover:border-flow-purple"
+              >
+                ${em}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function applySuggestionEmoji(emoji, idPrefix, onChangeFnName) {
+      const inp = document.getElementById(`${idPrefix}-input`);
+      if (inp) inp.value = emoji;
+      if (typeof window[onChangeFnName] === 'function') {
+        window[onChangeFnName](emoji, idPrefix);
+      }
+    }
+
+    function syncEmojiPreviewDOM(idPrefix, emoji) {
+      const prev = document.getElementById(`${idPrefix}-preview`);
+      if (prev) prev.textContent = emoji;
+    }
 
     const SPORT_ACCENTS = {
-      purple: { label: 'Mauve', gradient: 'from-flow-purple to-flow-violet', bar: 'bg-flow-purple', text: 'text-flow-violet', border: 'border-flow-purple/40' },
-      blue: { label: 'Indigo', gradient: 'from-flow-blue to-indigo-500', bar: 'bg-flow-blue', text: 'text-indigo-400', border: 'border-flow-blue/40' },
-      cyan: { label: 'Bleu ciel', gradient: 'from-cyan-500 to-flow-sky', bar: 'bg-flow-sky', text: 'text-flow-sky', border: 'border-flow-sky/40' },
-      emerald: { label: 'Émeraude', gradient: 'from-emerald-500 to-teal-500', bar: 'bg-emerald-400', text: 'text-emerald-400', border: 'border-emerald-500/40' },
-      amber: { label: 'Ambre', gradient: 'from-amber-500 to-orange-500', bar: 'bg-amber-400', text: 'text-amber-400', border: 'border-amber-500/40' }
-    };
-
-    const DAYS_FR = [
-      { id: 1, short: 'Lun', full: 'Lundi' },
-      { id: 2, short: 'Mar', full: 'Mardi' },
-      { id: 3, short: 'Mer', full: 'Mercredi' },
-      { id: 4, short: 'Jeu', full: 'Jeudi' },
-      { id: 5, short: 'Ven', full: 'Vendredi' },
-      { id: 6, short: 'Sam', full: 'Samedi' },
-      { id: 0, short: 'Dim', full: 'Dimanche' }
-    ];
-
-    // Modèles par défaut adaptés aux habitudes de l'utilisateur
-    function getDefaultTemplates() {
-      return [
-        {
-          id: 'tpl_semaine',
-          name: 'Routine Semaine',
-          icon: '🚿',
-          steps: [
-            { id: 'rs1', emoji: '🚿', title: 'Se laver', durationSec: 600, note: '' },
-            { id: 'rs2', emoji: '🧴', title: 'Se laver les cheveux', durationSec: 480, note: '' },
-            { id: 'rs3', emoji: '🪥', title: 'Se brosser les dents', durationSec: 180, note: '' },
-            { id: 'rs4', emoji: '👕', title: "S'habiller & se préparer", durationSec: 420, note: '' },
-            { id: 'rs5', emoji: '🍱', title: 'Faire le repas de midi', durationSec: 900, note: '' },
-            { id: 'rs6', emoji: '🎒', title: 'Vérifier sac, clés & téléphone', durationSec: 180, note: '' }
-          ]
-        },
-        {
-          id: 'tpl_rapide',
-          name: 'Routine Rapide (Sans cheveux)',
-          icon: '⚡',
-          steps: [
-            { id: 'rr1', emoji: '🚿', title: 'Se laver', durationSec: 480, note: '' },
-            { id: 'rr2', emoji: '🪥', title: 'Se brosser les dents', durationSec: 180, note: '' },
-            { id: 'rr3', emoji: '👕', title: "S'habiller", durationSec: 300, note: '' },
-            { id: 'rr4', emoji: '🍱', title: 'Faire le repas de midi', durationSec: 900, note: '' },
-            { id: 'rr5', emoji: '🎒', title: 'Vérifier sac, clés & téléphone', durationSec: 120, note: '' }
-          ]
-        },
-        {
-          id: 'tpl_teletravail',
-          name: 'Télétravail',
-          icon: '🏡',
-          steps: [
-            { id: 'tt1', emoji: '🚿', title: 'Se laver', durationSec: 600, note: '' },
-            { id: 'tt2', emoji: '🪥', title: 'Se brosser les dents', durationSec: 180, note: '' },
-            { id: 'tt3', emoji: '👕', title: 'Tenue confortable', durationSec: 300, note: '' },
-            { id: 'tt4', emoji: '☕', title: 'Petit-déjeuner & café', durationSec: 900, note: '' },
-            { id: 'tt5', emoji: '🍱', title: 'Préparer le repas de midi', durationSec: 720, note: '' }
-          ]
-        },
-        {
-          id: 'tpl_weekend',
-          name: 'Week-end',
-          icon: '🥐',
-          steps: [
-            { id: 'we1', emoji: '🚿', title: 'Se laver', durationSec: 600, note: '' },
-            { id: 'we2', emoji: '🧴', title: 'Se laver les cheveux', durationSec: 600, note: '' },
-            { id: 'we3', emoji: '🪥', title: 'Se brosser les dents', durationSec: 180, note: '' },
-            { id: 'we4', emoji: '🥐', title: 'Petit-déjeuner tranquille', durationSec: 1200, note: '' }
-          ]
-        }
-      ];
-    }
-
-    function getDefaultWeeklySchedule() {
-      return {
-        1: 'tpl_semaine', // Lun
-        2: 'tpl_semaine', // Mar
-        3: 'tpl_rapide',  // Mer
-        4: 'tpl_semaine', // Jeu
-        5: 'tpl_semaine', // Ven
-        6: 'tpl_weekend', // Sam
-        0: 'tpl_weekend'  // Dim
-      };
-    }
-
-    // Programmes sport modulables par défaut
-    function getDefaultSportPrograms() {
-      return [
-        {
-          id: 'prog_classique',
-          name: 'Classique',
-          icon: '⚡',
-          exercises: [
-            { id: 'ex_pompes', name: 'Pompes', defaultQty: 10, unit: 'reps', dailyGoal: 60, icon: '💪', accent: 'purple' },
-            { id: 'ex_dips', name: 'Dips', defaultQty: 10, unit: 'reps', dailyGoal: 50, icon: '🔥', accent: 'blue' },
-            { id: 'ex_squats', name: 'Squats', defaultQty: 15, unit: 'reps', dailyGoal: 80, icon: '🦵', accent: 'cyan' },
-            { id: 'ex_abdos', name: 'Abdos', defaultQty: 15, unit: 'reps', dailyGoal: 80, icon: '🧘', accent: 'emerald' }
-          ]
-        },
-        {
-          id: 'prog_haut_corps',
-          name: 'Haut du corps',
-          icon: '🏋️',
-          exercises: [
-            { id: 'ex_hc_pompes', name: 'Pompes diamant', defaultQty: 10, unit: 'reps', dailyGoal: 50, icon: '💪', accent: 'purple' },
-            { id: 'ex_hc_tractions', name: 'Tractions', defaultQty: 5, unit: 'reps', dailyGoal: 30, icon: '🏋️', accent: 'blue' },
-            { id: 'ex_hc_dips', name: 'Dips chaise', defaultQty: 12, unit: 'reps', dailyGoal: 60, icon: '🔥', accent: 'amber' }
-          ]
-        },
-        {
-          id: 'prog_bureau',
-          name: 'Bureau discret',
-          icon: '💼',
-          exercises: [
-            { id: 'ex_bu_squats', name: 'Squats lents', defaultQty: 15, unit: 'reps', dailyGoal: 60, icon: '🦵', accent: 'cyan' },
-            { id: 'ex_bu_gainage', name: 'Gainage', defaultQty: 45, unit: 'sec', dailyGoal: 240, icon: '🧘', accent: 'emerald' },
-            { id: 'ex_bu_mollets', name: 'Extensions mollets', defaultQty: 20, unit: 'reps', dailyGoal: 100, icon: '⚡', accent: 'purple' }
-          ]
-        }
-      ];
-    }
-
-    // État global persisté dans localStorage
-    let state = {
-      theme: 'dark',
-      activeTab: 'routine', // 'routine' | 'templates' | 'sport' | 'stats'
-      selectedRoutineDate: getTodayStr(),
-      executionMode: 'free', // 'free' | 'guided'
-      guidedStepIndex: 0,
-      templates: [],
-      weeklySchedule: getDefaultWeeklySchedule(),
-      dayOverrides: {},
-      routineHistory: {},
-      sport: {
-        active: true,
-        mode: 'hourly_exact', // 'hourly_exact' | 'interval'
-        intervalMin: 60,
-        startHour: 8,
-        endHour: 21,
-        activeDays: [1, 2, 3, 4, 5, 6, 0],
-        lastAlertSlotKey: null,
-        activeProgramId: 'prog_classique',
-        programs: [],
-        logs: []
-      },
-      statsPeriod: 'day', // 'day' | 'week' | 'month' | 'year'
-      statsOffset: 0,
-      settings: {
-        soundEnabled: true,
-        notificationsEnabled: false
-      }
-    };
-
-    // Minuteur universel (fonctionne en Mode Guidé ET sur n'importe quelle étape du Mode Libre)
-    let routineTimer = {
-      stepId: null,
-      remainingSec: 0,
-      totalSec: 0,
-      isRunning: false,
-      intervalId: null
-    };
-
-    let sportTickerInterval = null;
-    let isSportDueAlert = false;
-
-    /* ==========================================================================
-       2. UTILITAIRES DE DATES, FORMATAGE & PERSISTANCE
-       ========================================================================== */
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function parseDateLocal(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function addDays(dateStr, deltaDays) {
-      const dt = parseDateLocal(dateStr);
-      dt.setDate(dt.getDate() + deltaDays);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    function formatHumanDate(dateStr) {
-      const today = getTodayStr();
-      const tomorrow = addDays(today, 1);
-      const yesterday = addDays(today, -1);
-      if (dateStr === today) return "Aujourd'hui";
-      if (dateStr === tomorrow) return 'Demain';
-      if (dateStr === yesterday) return 'Hier';
-      const dt = parseDateLocal(dateStr);
-      return dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    }
-
-    function formatDurationShort(sec) {
-      const sTotal = Math.max(0, Math.round(sec || 0));
-      const m = Math.floor(sTotal / 60);
-      const s = sTotal % 60;
-      if (m === 0) return `${s}s`;
-      if (s === 0) return `${m} min`;
-      return `${m}m ${s}s`;
-    }
-
-    function formatTimerDisplay(sec) {
-      const safeSec = Math.max(0, Math.floor(sec));
-      const m = String(Math.floor(safeSec / 60)).padStart(2, '0');
-      const s = String(safeSec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function generateId(prefix = 'id') {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
+<!-- ... existing code ... -->
     function loadState() {
       try {
-        const rawV3 = localStorage.getItem(STORAGE_KEY);
-        const rawOldV3 = localStorage.getItem('morningflow_v3_data');
-        const rawV2 = localStorage.getItem('morningflow_v2_data');
-        const raw = rawV3 || rawOldV3 || rawV2;
+        // Recherche rétrocompatible de toute sauvegarde MorningFlow existante dans localStorage
+        const knownKeys = [
+          STORAGE_KEY,
+          'morningflow_state_v2',
+          'morningflow_state_v1',
+          'morningflow_v3_data',
+          'morningflow_v2_data',
+          'morningflow_v1',
+          'morningflow_data'
+        ];
+        let raw = null;
+        for (const k of knownKeys) {
+          const val = localStorage.getItem(k);
+          if (val) {
+            raw = val;
+            break;
+          }
+        }
+        if (!raw) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.toLowerCase().includes('morningflow')) {
+              const val = localStorage.getItem(k);
+              if (val) {
+                raw = val;
+                break;
+              }
+            }
+          }
+        }
 
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -470,6 +164,14 @@
           state.sport.programs = getDefaultSportPrograms();
         }
 
+        // Support des liens directs (ex: ?tab=sport ou ?tab=models pour Raccourcis iOS)
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam = urlParams.get('tab');
+        if (tabParam === 'models') state.activeTab = 'templates';
+        else if (['routine', 'templates', 'sport', 'stats'].includes(tabParam)) {
+          state.activeTab = tabParam;
+        }
+
         if (!state.templates || state.templates.length === 0) {
           state.templates = getDefaultTemplates();
           state.weeklySchedule = getDefaultWeeklySchedule();
@@ -482,6 +184,7 @@
         }
         state.selectedRoutineDate = getTodayStr();
         state.statsOffset = 0;
+        saveState();
       } catch (e) {
         console.error('Erreur chargement localStorage:', e);
         state.templates = getDefaultTemplates();
@@ -489,977 +192,34 @@
         state.sport.programs = getDefaultSportPrograms();
       }
     }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Erreur sauvegarde localStorage:', e);
-        showToast('Erreur de sauvegarde locale', 'error');
-      }
-    }
-
-    function applyTheme() {
-      const html = document.documentElement;
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (state.theme === 'dark') {
-        html.classList.add('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#0b0d14');
-      } else {
-        html.classList.remove('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#f8fafc');
-      }
-    }
-
-    /* ==========================================================================
-       3. AUDIO DOUX (WEB AUDIO API), VIBRATION & NOTIFICATIONS
-       ========================================================================== */
-    function playGentleChime(type = 'routine') {
-      if (!state.settings.soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-
-        const freqs = type === 'sport' ? [587.33, 880] : [523.25, 659.25, 783.99, 987.77];
-        freqs.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.13, now + idx * 0.11 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.9);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(now + idx * 0.11);
-          osc.stop(now + idx * 0.11 + 0.95);
-        });
-      } catch (e) {
-        console.warn('Web Audio indisponible:', e);
-      }
-    }
-
-    function triggerHapticFeedback() {
-      try {
-        if (navigator.vibrate) {
-          navigator.vibrate(35);
-        }
-      } catch (e) {}
-    }
-
-    function triggerSystemNotification(title, body) {
-      if (!state.settings.notificationsEnabled) return;
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'granted') {
-        try {
-          new Notification(title, { body, silent: true });
-        } catch (e) {
-          console.warn('Notification non supportée:', e);
-        }
-      }
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-600 text-white'
-        : type === 'success'
-          ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white'
-          : 'bg-slate-800 dark:bg-night-card text-white border border-slate-700 dark:border-night-border';
-
-      toast.className = `${colors} px-4 py-2.5 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 animate-pop pointer-events-auto max-w-sm`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        toast.style.transition = 'all 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 2600);
-    }
-
-    /* ==========================================================================
-       4. LOGIQUE MÉTIER : MORNING ROUTINE & STREAKS
-       ========================================================================== */
-    function getRoutineForDate(dateStr) {
-      if (state.dayOverrides[dateStr]) {
-        const ov = state.dayOverrides[dateStr];
-        const baseTpl = state.templates.find(t => t.id === ov.templateId);
-        return {
-          source: 'override',
-          templateId: ov.templateId || null,
-          name: ov.customName || (baseTpl ? baseTpl.name : 'Routine du jour'),
-          icon: ov.icon || (baseTpl ? baseTpl.icon : '✨'),
-          steps: JSON.parse(JSON.stringify(ov.steps || []))
-        };
-      }
-
-      const dt = parseDateLocal(dateStr);
-      const dayOfWeek = dt.getDay();
-      const scheduledTplId = state.weeklySchedule[dayOfWeek];
-      const tpl = state.templates.find(t => t.id === scheduledTplId) || state.templates[0];
-
-      if (tpl) {
-        return {
-          source: 'weekly',
-          templateId: tpl.id,
-          name: tpl.name,
-          icon: tpl.icon,
-          steps: JSON.parse(JSON.stringify(tpl.steps))
-        };
-      }
-
-      return { source: 'empty', templateId: null, name: 'Aucune routine', icon: '☀️', steps: [] };
-    }
-
-    function getDayRoutineProgress(dateStr) {
-      const routine = getRoutineForDate(dateStr);
-      const record = state.routineHistory[dateStr] || { completedStepIds: [], finishedAt: null };
-      const validIds = new Set(routine.steps.map(s => s.id));
-      const completedIds = (record.completedStepIds || []).filter(id => validIds.has(id));
-      const total = routine.steps.length;
-      const completed = completedIds.length;
-      const isAllDone = total > 0 && completed >= total;
-
-      return {
-        routine,
-        record,
-        completedIds,
-        total,
-        completed,
-        isAllDone,
-        percent: total > 0 ? Math.round((completed / total) * 100) : 0
-      };
-    }
-
-    function calculateRoutineStats() {
-      const todayStr = getTodayStr();
-      let currentStreak = 0;
-      let checkDate = todayStr;
-
-      if (!getDayRoutineProgress(todayStr).isAllDone) {
-        checkDate = addDays(todayStr, -1);
-      }
-
-      while (true) {
-        const prog = getDayRoutineProgress(checkDate);
-        if (prog.isAllDone) {
-          currentStreak++;
-          checkDate = addDays(checkDate, -1);
-        } else {
-          break;
-        }
-        if (currentStreak > 3650) break;
-      }
-
-      let bestStreak = currentStreak;
-      let tempStreak = 0;
-      let completed7 = 0;
-
-      for (let i = 89; i >= 0; i--) {
-        const dStr = addDays(todayStr, -i);
-        const prog = getDayRoutineProgress(dStr);
-        if (prog.isAllDone) {
-          tempStreak++;
-          if (tempStreak > bestStreak) bestStreak = tempStreak;
-          if (i < 7) completed7++;
-        } else if (dStr !== todayStr) {
-          tempStreak = 0;
-        }
-      }
-
-      const rate7 = Math.round((completed7 / 7) * 100);
-      return { currentStreak, bestStreak, rate7, completed7 };
-    }
-
-    // Minuteur universel de la routine
-    function initRoutineTimer(step, autoStart = false) {
-      if (!step) return;
-      if (routineTimer.intervalId) {
-        clearInterval(routineTimer.intervalId);
-        routineTimer.intervalId = null;
-      }
-      routineTimer.stepId = step.id;
-      routineTimer.totalSec = step.durationSec || 60;
-      routineTimer.remainingSec = step.durationSec || 60;
-      routineTimer.isRunning = false;
-      if (autoStart) startRoutineTimer();
-    }
-
-    function startRoutineTimer() {
-      if (routineTimer.isRunning) return;
-      if (routineTimer.remainingSec <= 0) {
-        routineTimer.remainingSec = routineTimer.totalSec || 60;
-      }
-      routineTimer.isRunning = true;
-      routineTimer.intervalId = setInterval(() => {
-        if (routineTimer.remainingSec > 0) {
-          routineTimer.remainingSec--;
-          updateRoutineTimerDOM();
-        } else {
-          pauseRoutineTimer();
-          playGentleChime('routine');
-          const prog = getDayRoutineProgress(state.selectedRoutineDate);
-          const step = prog.routine.steps.find(s => s.id === routineTimer.stepId);
-          const title = step ? step.title : 'Étape terminée';
-          showToast(`⏰ Temps écoulé : ${title}`, 'success');
-          triggerSystemNotification('MorningFlow — Étape terminée', `${title} est terminé !`);
-          updateRoutineTimerDOM();
-        }
-      }, 1000);
-      render();
-    }
-
-    function pauseRoutineTimer() {
-      routineTimer.isRunning = false;
-      if (routineTimer.intervalId) {
-        clearInterval(routineTimer.intervalId);
-        routineTimer.intervalId = null;
-      }
-      render();
-    }
-
-    function toggleRoutineTimer() {
-      if (routineTimer.isRunning) pauseRoutineTimer();
-      else startRoutineTimer();
-    }
-
-    function resetRoutineTimer() {
-      pauseRoutineTimer();
-      const prog = getDayRoutineProgress(state.selectedRoutineDate);
-      const step = prog.routine.steps.find(s => s.id === routineTimer.stepId);
-      const base = step ? step.durationSec : 60;
-      routineTimer.totalSec = base;
-      routineTimer.remainingSec = base;
-      render();
-    }
-
-    function updateRoutineTimerDOM() {
-      const textEl = document.getElementById('guided-timer-text');
-      const ringEl = document.getElementById('guided-timer-ring');
-      const freeTextEl = document.getElementById(`free-timer-${routineTimer.stepId}`);
-
-      if (textEl) textEl.textContent = formatTimerDisplay(routineTimer.remainingSec);
-      if (freeTextEl) freeTextEl.textContent = formatTimerDisplay(routineTimer.remainingSec);
-
-      if (ringEl) {
-        const radius = 88;
-        const circ = 2 * Math.PI * radius;
-        const ratio = routineTimer.totalSec > 0 ? (routineTimer.remainingSec / routineTimer.totalSec) : 0;
-        ringEl.style.strokeDashoffset = circ * (1 - Math.max(0, Math.min(1, ratio)));
-      }
-    }
-
-    function addOneMinuteRoutineTimer() {
-      routineTimer.remainingSec += 60;
-      routineTimer.totalSec += 60;
-      updateRoutineTimerDOM();
-      render();
-      showToast('+1 minute ajoutée');
-    }
-
-    function toggleFreeStepTimer(stepId) {
-      const prog = getDayRoutineProgress(state.selectedRoutineDate);
-      const step = prog.routine.steps.find(s => s.id === stepId);
-      if (!step) return;
-
-      if (routineTimer.stepId === stepId) {
-        toggleRoutineTimer();
-      } else {
-        initRoutineTimer(step, true);
-      }
-    }
-
-    function toggleStepCompletion(stepId) {
-      const dateStr = state.selectedRoutineDate;
-      if (!state.routineHistory[dateStr]) {
-        state.routineHistory[dateStr] = { completedStepIds: [], finishedAt: null };
-      }
-      const list = state.routineHistory[dateStr].completedStepIds;
-      const idx = list.indexOf(stepId);
-      if (idx > -1) {
-        list.splice(idx, 1);
-        state.routineHistory[dateStr].finishedAt = null;
-      } else {
-        list.push(stepId);
-        triggerHapticFeedback();
-        const prog = getDayRoutineProgress(dateStr);
-        if (prog.isAllDone) {
-          state.routineHistory[dateStr].finishedAt = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-          pauseRoutineTimer();
-          playGentleChime('routine');
-          showToast('🎉 Morning routine validée !', 'success');
-        }
-      }
-      saveState();
-      render();
-    }
-
-    function completeAndNextGuided() {
-      const dateStr = state.selectedRoutineDate;
-      const prog = getDayRoutineProgress(dateStr);
-      const steps = prog.routine.steps;
-      if (!steps.length) return;
-
-      const currentStep = steps[state.guidedStepIndex];
-      if (!currentStep) return;
-
-      if (!prog.completedIds.includes(currentStep.id)) {
-        if (!state.routineHistory[dateStr]) {
-          state.routineHistory[dateStr] = { completedStepIds: [], finishedAt: null };
-        }
-        state.routineHistory[dateStr].completedStepIds.push(currentStep.id);
-        triggerHapticFeedback();
-      }
-
-      pauseRoutineTimer();
-      const updated = getDayRoutineProgress(dateStr);
-      if (updated.isAllDone) {
-        state.routineHistory[dateStr].finishedAt = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        playGentleChime('routine');
-        saveState();
-        render();
-        return;
-      }
-
-      let nextIdx = steps.findIndex((s, i) => i > state.guidedStepIndex && !updated.completedIds.includes(s.id));
-      if (nextIdx === -1) nextIdx = steps.findIndex(s => !updated.completedIds.includes(s.id));
-      if (nextIdx !== -1) {
-        state.guidedStepIndex = nextIdx;
-        initRoutineTimer(steps[nextIdx], false);
-      }
-      saveState();
-      render();
-    }
-
-    function skipGuidedStep() {
-      const prog = getDayRoutineProgress(state.selectedRoutineDate);
-      if (prog.routine.steps.length <= 1) return;
-      pauseRoutineTimer();
-      state.guidedStepIndex = (state.guidedStepIndex + 1) % prog.routine.steps.length;
-      initRoutineTimer(prog.routine.steps[state.guidedStepIndex], false);
-      render();
-    }
-
-    /* ==========================================================================
-       5. LOGIQUE MÉTIER : PROGRAMME SPORT HORAIRE & EXERCICES MODULABLES
-       ========================================================================== */
-    function getActiveSportProgram() {
-      const sp = state.sport;
-      return sp.programs.find(p => p.id === sp.activeProgramId) || sp.programs[0];
-    }
-
-    function getActiveSportExercises() {
-      const prog = getActiveSportProgram();
-      return prog ? prog.exercises : [];
-    }
-
-    function getNextSportReminderInfo(now = new Date()) {
-      const sp = state.sport;
-      if (!sp.active) {
-        return { active: false, statusText: 'Programme en pause', remainingSec: 0, progressPercent: 0, nextTimeStr: '--:--', inWindow: false, isDayActive: false };
-      }
-
-      const todayDay = now.getDay();
-      const isDayActive = (sp.activeDays || []).includes(todayDay);
-      const currentHour = now.getHours();
-      const startH = Number(sp.startHour) || 8;
-      const endH = Number(sp.endHour) || 21;
-
-      let nextTarget = new Date(now);
-      let prevTarget = new Date(now);
-
-      if (sp.mode === 'hourly_exact') {
-        nextTarget.setMinutes(0, 0, 0);
-        nextTarget.setHours(now.getHours() + 1);
-        prevTarget.setMinutes(0, 0, 0);
-      } else {
-        const intervalMs = (Number(sp.intervalMin) || 60) * 60 * 1000;
-        const startOfDayWindow = new Date(now);
-        startOfDayWindow.setHours(startH, 0, 0, 0);
-
-        if (now < startOfDayWindow) {
-          nextTarget = startOfDayWindow;
-          prevTarget = new Date(startOfDayWindow.getTime() - intervalMs);
-        } else {
-          const elapsedSinceStart = now.getTime() - startOfDayWindow.getTime();
-          const slotsPassed = Math.floor(elapsedSinceStart / intervalMs);
-          prevTarget = new Date(startOfDayWindow.getTime() + slotsPassed * intervalMs);
-          nextTarget = new Date(prevTarget.getTime() + intervalMs);
-        }
-      }
-
-      const endWindowToday = new Date(now);
-      endWindowToday.setHours(endH, 0, 0, 0);
-
-      let inWindow = isDayActive && currentHour >= startH && currentHour < endH;
-      if (!isDayActive || now >= endWindowToday || currentHour >= endH) {
-        inWindow = false;
-        nextTarget = new Date(now);
-        nextTarget.setDate(nextTarget.getDate() + 1);
-        nextTarget.setHours(startH, 0, 0, 0);
-      } else if (currentHour < startH) {
-        inWindow = false;
-        nextTarget = new Date(now);
-        nextTarget.setHours(startH, 0, 0, 0);
-      }
-
-      const remainingMs = Math.max(0, nextTarget.getTime() - now.getTime());
-      const remainingSec = Math.ceil(remainingMs / 1000);
-      const totalWindowMs = Math.max(1000, nextTarget.getTime() - prevTarget.getTime());
-      const progressPercent = inWindow
-        ? Math.min(100, Math.max(0, Math.round(((now.getTime() - prevTarget.getTime()) / totalWindowMs) * 100)))
-        : 0;
-
-      const nextTimeStr = nextTarget.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      const remMin = Math.floor(remainingSec / 60);
-      const remSec = remainingSec % 60;
-      const countdownFormatted = remMin >= 60
-        ? `${Math.floor(remMin / 60)}h ${String(remMin % 60).padStart(2, '0')}m`
-        : `${String(remMin).padStart(2, '0')}m ${String(remSec).padStart(2, '0')}s`;
-
-      return {
-        active: true,
-        isDayActive,
-        inWindow,
-        nextTimeStr,
-        remainingSec,
-        countdownFormatted,
-        progressPercent
-      };
-    }
-
-    function startSportTicker() {
-      if (sportTickerInterval) clearInterval(sportTickerInterval);
-      sportTickerInterval = setInterval(() => {
-        const now = new Date();
-        checkHourlySportTrigger(now);
-        updateSportLiveDOM(now);
-      }, 1000);
-    }
-
-    function checkHourlySportTrigger(now) {
-      const sp = state.sport;
-      if (!sp.active) return;
-      if (!(sp.activeDays || []).includes(now.getDay())) return;
-
-      const h = now.getHours();
-      const m = now.getMinutes();
-      const s = now.getSeconds();
-      const startH = Number(sp.startHour) || 8;
-      const endH = Number(sp.endHour) || 21;
-
-      if (h < startH || h > endH) return;
-
-      let isSlotTrigger = false;
-      let slotKey = '';
-
-      if (sp.mode === 'hourly_exact') {
-        if (m === 0 && s <= 10) {
-          isSlotTrigger = true;
-          slotKey = `${getTodayStr()}-${h}:00`;
-        }
-      } else {
-        const intervalMin = Number(sp.intervalMin) || 60;
-        const minsSinceStart = (h - startH) * 60 + m;
-        if (minsSinceStart >= 0 && minsSinceStart % intervalMin === 0 && s <= 10) {
-          isSlotTrigger = true;
-          slotKey = `${getTodayStr()}-${h}:${m}`;
-        }
-      }
-
-      if (isSlotTrigger && sp.lastAlertSlotKey !== slotKey) {
-        sp.lastAlertSlotKey = slotKey;
-        isSportDueAlert = true;
-        saveState();
-        playGentleChime('sport');
-        triggerHapticFeedback();
-        const exercises = getActiveSportExercises();
-        const exPreview = exercises[0] ? `${exercises[0].defaultQty} ${exercises[0].unit} ${exercises[0].name}` : 'ta série';
-        showToast(`💪 C’est l’heure de ta série (${exPreview}) !`, 'success');
-        triggerSystemNotification(
-          `MorningFlow Sport — ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
-          `C'est l'heure de faire ${exPreview} ! Valide ta série dans l'app.`
-        );
-        updateTopBadges();
-        if (state.activeTab === 'sport') render();
-      }
-    }
-
-    function updateSportLiveDOM(now) {
-      const info = getNextSportReminderInfo(now);
-      const countdownEl = document.getElementById('sport-countdown-text');
-      const nextTimeEl = document.getElementById('sport-next-time');
-      const barEl = document.getElementById('sport-progress-bar');
-
-      if (countdownEl) countdownEl.textContent = info.countdownFormatted || '--:--';
-      if (nextTimeEl) nextTimeEl.textContent = info.nextTimeStr;
-      if (barEl) barEl.style.width = `${info.progressPercent}%`;
-    }
-
-    function logSportSet(exerciseId, customQty = null) {
-      const exercises = getActiveSportExercises();
-      const ex = exercises.find(e => e.id === exerciseId);
-      if (!ex) return;
-
-      const qty = customQty !== null ? Math.max(1, parseInt(customQty, 10) || ex.defaultQty) : ex.defaultQty;
-      const now = new Date();
-      const entry = {
-        id: generateId('slog'),
-        dateStr: getTodayStr(),
-        timestamp: now.getTime(),
-        hour: now.getHours(),
-        minute: now.getMinutes(),
-        exerciseId: ex.id,
-        exerciseName: ex.name,
-        unit: ex.unit || 'reps',
-        icon: ex.icon,
-        reps: qty
-      };
-
-      state.sport.logs.unshift(entry);
-      isSportDueAlert = false;
-      triggerHapticFeedback();
-      playGentleChime('sport');
-      saveState();
-      render();
-      showToast(`✅ +${qty} ${ex.unit} ${ex.name} validés !`, 'success');
-    }
-
-    function deleteSportLog(logId) {
-      state.sport.logs = state.sport.logs.filter(l => l.id !== logId);
-      saveState();
-      render();
-      showToast('Série annulée');
-    }
-
-    function getTodaySportLogs() {
-      const today = getTodayStr();
-      return state.sport.logs.filter(l => l.dateStr === today);
-    }
-
-    /* ==========================================================================
-       6. RENDU GLOBAL & NAVIGATION
-       ========================================================================== */
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateTopBadges() {
-      const tabs = ['routine', 'templates', 'sport', 'stats'];
-      tabs.forEach(t => {
-        const el = document.getElementById(`nav-${t}`);
-        if (!el) return;
-        if (state.activeTab === t) {
-          el.className = 'nav-btn relative flex flex-col items-center justify-center gap-1 rounded-2xl text-flow-purple dark:text-flow-sky bg-flow-purple/10 dark:bg-flow-purple/15 font-extrabold transition';
-        } else {
-          el.className = 'nav-btn relative flex flex-col items-center justify-center gap-1 rounded-2xl text-slate-400 dark:text-[#94a3b8] hover:text-slate-700 dark:hover:text-white transition';
-        }
-      });
-
-      const dot = document.getElementById('nav-sport-dot');
-      if (dot) {
-        if (isSportDueAlert) dot.classList.remove('hidden');
-        else dot.classList.add('hidden');
-      }
-
-      const rStats = calculateRoutineStats();
-      const streakBadge = document.getElementById('header-streak-count');
-      if (streakBadge) streakBadge.textContent = `${rStats.currentStreak} j`;
-
-      const todayLogs = getTodaySportLogs();
-      const totalTodayReps = todayLogs.reduce((acc, l) => acc + l.reps, 0);
-      const sportBadge = document.getElementById('header-sport-count');
-      if (sportBadge) sportBadge.textContent = `${totalTodayReps}`;
-
-      const prog = getDayRoutineProgress(state.selectedRoutineDate);
-      const bar = document.getElementById('global-progress-bar');
-      if (bar) bar.style.width = `${prog.percent}%`;
-    }
-
-    function render() {
-      applyTheme();
-      updateTopBadges();
-      const main = document.getElementById('main-content');
-
-      switch (state.activeTab) {
-        case 'routine':
-          main.innerHTML = renderRoutineTab();
-          break;
-        case 'templates':
-          main.innerHTML = renderTemplatesTab();
-          break;
-        case 'sport':
-          main.innerHTML = renderSportTab();
-          break;
-        case 'stats':
-          main.innerHTML = renderStatsTab();
-          break;
-      }
-    }
-
-    /* ==========================================================================
-       7. ONGLET 1 : MORNING ROUTINE ("Routine")
-       ========================================================================== */
-    function renderRoutineTab() {
-      const todayStr = getTodayStr();
-      const tomorrowStr = addDays(todayStr, 1);
-      const selectedDate = state.selectedRoutineDate || todayStr;
-      const prog = getDayRoutineProgress(selectedDate);
-      const { routine, completedIds, total, completed, isAllDone, percent } = prog;
-
-      const remainingSteps = routine.steps.filter(s => !completedIds.includes(s.id));
-      const remainingSec = remainingSteps.reduce((acc, s) => acc + (s.durationSec || 0), 0);
-      const totalDurSec = routine.steps.reduce((acc, s) => acc + (s.durationSec || 0), 0);
-      const now = new Date();
-      const endTime = new Date(now.getTime() + remainingSec * 1000);
-      const endTimeStr = endTime.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
-      if (state.guidedStepIndex >= routine.steps.length) state.guidedStepIndex = 0;
-
-      let html = `
-        <!-- Sélecteur rapide de date : Aujourd'hui / Demain / Autre date -->
-        <div class="flex items-center gap-2 mb-4">
-          <button onclick="selectRoutineDate('${todayStr}')" class="flex-1 py-2.5 px-3 rounded-2xl text-xs font-extrabold border transition active:scale-95 ${
-            selectedDate === todayStr
-              ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white border-transparent shadow-md shadow-flow-purple/25'
-              : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border text-slate-600 dark:text-[#94a3b8]'
-          }">
-            Aujourd’hui
-          </button>
-          <button onclick="selectRoutineDate('${tomorrowStr}')" class="flex-1 py-2.5 px-3 rounded-2xl text-xs font-extrabold border transition active:scale-95 ${
-            selectedDate === tomorrowStr
-              ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white border-transparent shadow-md shadow-flow-purple/25'
-              : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border text-slate-600 dark:text-[#94a3b8]'
-          }">
-            Demain
-          </button>
-          <label class="py-2.5 px-3.5 rounded-2xl text-xs font-extrabold border cursor-pointer flex items-center gap-1.5 relative overflow-hidden active:scale-95 ${
-            selectedDate !== todayStr && selectedDate !== tomorrowStr
-              ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white border-transparent shadow-md'
-              : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border text-slate-600 dark:text-[#94a3b8]'
-          }">
-            <span>📅</span>
-            <span>${selectedDate !== todayStr && selectedDate !== tomorrowStr ? parseDateLocal(selectedDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : 'Date'}</span>
-            <input type="date" value="${selectedDate}" onchange="selectRoutineDate(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
-          </label>
-        </div>
-
-        <!-- En-tête du modèle assigné au jour -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm mb-4">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-flow-purple dark:text-flow-sky">${formatHumanDate(selectedDate)}</span>
-            <button onclick="openQuickModelPicker('${selectedDate}')" class="px-2.5 py-1 rounded-xl bg-flow-purple/15 text-flow-purple dark:text-flow-sky text-[11px] font-extrabold active:scale-95 transition">
-              Changer de modèle ▾
-            </button>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-2 min-w-0">
-              <span class="text-2xl shrink-0">${routine.icon}</span>
-              <span class="truncate">${escapeHtml(routine.name)}</span>
-            </h1>
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-night-bg text-slate-700 dark:text-[#f8fafc] shrink-0">
-              ${percent}% (${completed}/${total})
-            </span>
-          </div>
-
-          <!-- Barre de progression & infos temps -->
-          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-night-bg overflow-hidden mb-3">
-            <div class="h-full bg-gradient-to-r from-flow-purple via-flow-violet to-flow-sky transition-all duration-500" style="width: ${percent}%"></div>
-          </div>
-
-          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-[#94a3b8] gap-2">
-            <span>⏱ Restant : <strong class="text-slate-800 dark:text-white">${formatDurationShort(remainingSec)}</strong> <span class="opacity-70">/ ${formatDurationShort(totalDurSec)}</span></span>
-            <span>🏁 Fin estimée : <strong class="text-flow-sky">${isAllDone ? (prog.record.finishedAt || endTimeStr) : endTimeStr}</strong></span>
-          </div>
-        </div>
-
-        <!-- Bascule Mode Libre / Mode Guidé -->
-        <div class="p-1 rounded-2xl bg-slate-200/80 dark:bg-night-card border border-slate-200 dark:border-night-border grid grid-cols-2 gap-1 mb-4">
-          <button onclick="setExecutionMode('free')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${state.executionMode === 'free' ? 'bg-white dark:bg-gradient-to-r dark:from-flow-purple dark:to-flow-blue text-slate-900 dark:text-white shadow' : 'text-slate-600 dark:text-[#94a3b8]'}">
-            <span>📋 Mode Libre</span>
-          </button>
-          <button onclick="setExecutionMode('guided')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${state.executionMode === 'guided' ? 'bg-white dark:bg-gradient-to-r dark:from-flow-purple dark:to-flow-blue text-slate-900 dark:text-white shadow' : 'text-slate-600 dark:text-[#94a3b8]'}">
-            <span>🎯 Mode Guidé</span>
-          </button>
-        </div>
-      `;
-
-      // Écran de félicitations quand 100% des étapes sont validées
-      if (isAllDone) {
-        const rStats = calculateRoutineStats();
-        html += `
-          <div class="p-6 rounded-3xl bg-gradient-to-br from-flow-purple/20 via-night-card to-flow-blue/20 border border-flow-purple/40 text-center shadow-xl animate-pop mb-4 glow-active">
-            <div class="text-5xl mb-2">🎉</div>
-            <h2 class="text-xl font-extrabold mb-1 bg-gradient-to-r from-flow-violet to-flow-sky bg-clip-text text-transparent">Routine Complétée !</h2>
-            <p class="text-xs text-slate-600 dark:text-[#94a3b8] mb-4">Toutes les étapes de ce jour sont validées.</p>
-            <div class="grid grid-cols-2 gap-3 mb-4">
-              <div class="p-3 rounded-2xl bg-white/80 dark:bg-night-bg/80 border border-slate-200 dark:border-night-border">
-                <div class="text-[11px] text-slate-500 dark:text-[#94a3b8]">Streak actuel</div>
-                <div class="text-lg font-extrabold text-orange-500">🔥 ${rStats.currentStreak} jour${rStats.currentStreak > 1 ? 's' : ''}</div>
-              </div>
-              <div class="p-3 rounded-2xl bg-white/80 dark:bg-night-bg/80 border border-slate-200 dark:border-night-border">
-                <div class="text-[11px] text-slate-500 dark:text-[#94a3b8]">Terminée à</div>
-                <div class="text-lg font-extrabold text-flow-sky">${prog.record.finishedAt || endTimeStr}</div>
-              </div>
-            </div>
-            <button onclick="resetSelectedDateRoutine()" class="w-full py-3 rounded-2xl bg-slate-200/80 dark:bg-night-bg text-xs font-bold text-slate-600 dark:text-[#94a3b8] active:scale-98">
-              ↺ Décocher toute la routine
-            </button>
-          </div>
-        `;
-        return html;
-      }
-
-      if (state.executionMode === 'free') {
-        // MODE LIBRE avec minuteur individuel + édition/suppression rapide
-        html += `<div class="space-y-2.5 mb-4">`;
-        routine.steps.forEach(step => {
-          const checked = completedIds.includes(step.id);
-          const isThisTimerActive = routineTimer.stepId === step.id;
-          html += `
-            <div class="p-3.5 rounded-2xl border transition-all flex items-center gap-2.5 ${
-              checked
-                ? 'bg-slate-100/70 dark:bg-night-card/40 border-slate-200/60 dark:border-night-border/50 opacity-60'
-                : isThisTimerActive
-                  ? 'bg-white dark:bg-night-card border-flow-purple shadow-md shadow-flow-purple/15'
-                  : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border shadow-sm'
-            }">
-              <button onclick="toggleStepCompletion('${step.id}')" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-all active:scale-90 ${
-                checked
-                  ? 'bg-gradient-to-br from-flow-purple to-flow-blue text-white shadow-md shadow-flow-purple/30'
-                  : 'border-2 border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-night-bg'
-              }">
-                ${checked ? `<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
-              </button>
-
-              <div onclick="toggleStepCompletion('${step.id}')" class="flex-1 min-w-0 cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <span class="text-xl shrink-0">${step.emoji}</span>
-                  <span class="font-bold text-sm sm:text-base leading-snug ${checked ? 'line-through text-slate-400' : ''}">${escapeHtml(step.title)}</span>
-                </div>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-xs font-bold text-flow-purple dark:text-flow-sky">⏱ ${formatDurationShort(step.durationSec)}</span>
-                  ${step.note ? `<span class="text-xs text-slate-400 dark:text-[#94a3b8] truncate">• ${escapeHtml(step.note)}</span>` : ''}
-                </div>
-              </div>
-
-              <div class="flex items-center gap-1 shrink-0">
-                ${!checked ? `
-                  <button onclick="toggleFreeStepTimer('${step.id}')" title="Minuteur" class="px-2.5 py-2 rounded-xl text-xs font-mono font-extrabold transition active:scale-95 ${
-                    isThisTimerActive && routineTimer.isRunning
-                      ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                      : 'bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-flow-purple dark:text-flow-sky'
-                  }">
-                    ${isThisTimerActive ? `${routineTimer.isRunning ? '⏸' : '▶️'} <span id="free-timer-${step.id}">${formatTimerDisplay(routineTimer.remainingSec)}</span>` : '⏱'}
-                  </button>
-                ` : ''}
-                <button onclick="openEditDayStepModal('${selectedDate}', '${step.id}')" title="Modifier ou retirer pour ce jour" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs text-slate-400 hover:text-flow-sky flex items-center justify-center active:scale-90">
-                  ✏️
-                </button>
-              </div>
-            </div>
-          `;
-        });
-        html += `</div>`;
-
-        html += `
-          <button onclick="openAddOneOffStepModal('${selectedDate}')" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-night-border text-xs font-extrabold text-slate-600 dark:text-[#94a3b8] hover:border-flow-purple hover:text-flow-purple transition flex items-center justify-center gap-1.5">
-            <span>+ Ajouter une étape pour ce jour</span>
-          </button>
-        `;
-      } else {
-        // MODE GUIDÉ
-        const step = routine.steps[state.guidedStepIndex] || routine.steps[0];
-        if (!step) return html;
-        if (routineTimer.stepId !== step.id) initRoutineTimer(step, false);
-
-        const radius = 88;
-        const circ = 2 * Math.PI * radius;
-        const ratio = routineTimer.totalSec > 0 ? (routineTimer.remainingSec / routineTimer.totalSec) : 0;
-        const dashOffset = circ * (1 - Math.max(0, Math.min(1, ratio)));
-
-        html += `
-          <div class="p-5 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-xl animate-pop text-center">
-            <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-flow-purple/15 text-flow-purple dark:text-flow-sky mb-3">
-              Étape ${state.guidedStepIndex + 1} sur ${total}
-            </span>
-
-            <div class="text-5xl mb-2">${step.emoji}</div>
-            <h2 class="text-xl font-extrabold mb-1">${escapeHtml(step.title)}</h2>
-            ${step.note ? `<p class="text-xs text-slate-500 dark:text-[#94a3b8] mb-4">${escapeHtml(step.note)}</p>` : '<div class="mb-4"></div>'}
-
-            <!-- Minuteur circulaire -->
-            <div class="relative w-52 h-52 mx-auto mb-4 flex items-center justify-center">
-              <svg class="w-full h-full" viewBox="0 0 200 200">
-                <defs>
-                  <linearGradient id="routineRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#c084fc" />
-                    <stop offset="50%" stop-color="#a855f7" />
-                    <stop offset="100%" stop-color="#38bdf8" />
-                  </linearGradient>
-                </defs>
-                <circle cx="100" cy="100" r="${radius}" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-night-bg" />
-                <circle id="guided-timer-ring" cx="100" cy="100" r="${radius}" fill="none" stroke="url(#routineRingGrad)" stroke-width="10" stroke-linecap="round"
-                  stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}" class="timer-ring-circle" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="guided-timer-text" class="text-4xl font-extrabold font-mono">${formatTimerDisplay(routineTimer.remainingSec)}</span>
-                <span class="text-[11px] text-slate-400 dark:text-[#94a3b8] mt-1">Durée : ${formatDurationShort(step.durationSec)}</span>
-              </div>
-            </div>
-
-            <!-- Contrôles minuteur : Démarrer/Pause / +1 min / Reset -->
-            <div class="grid grid-cols-3 gap-2 mb-4">
-              <button onclick="toggleRoutineTimer()" class="py-3 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-1 transition active:scale-95 ${
-                routineTimer.isRunning
-                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                  : 'bg-slate-100 dark:bg-night-bg text-slate-800 dark:text-white border border-slate-200 dark:border-night-border'
-              }">
-                <span>${routineTimer.isRunning ? '⏸ Pause' : '▶️ Démarrer'}</span>
-              </button>
-              <button onclick="addOneMinuteRoutineTimer()" class="py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border font-extrabold text-xs text-flow-purple dark:text-flow-sky active:scale-95">
-                +1 min
-              </button>
-              <button onclick="resetRoutineTimer()" class="py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border font-extrabold text-xs text-slate-500 dark:text-[#94a3b8] active:scale-95">
-                ↺ Reset
-              </button>
-            </div>
-
-            <button onclick="completeAndNextGuided()" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-flow-purple via-flow-violet to-flow-blue text-white font-extrabold text-sm shadow-lg shadow-flow-purple/30 active:scale-98 transition mb-2.5">
-              ✓ Valider l’étape
-            </button>
-
-            <button onclick="skipGuidedStep()" class="w-full py-2 text-xs font-bold text-slate-500 dark:text-[#94a3b8]">
-              Passer →
-            </button>
-          </div>
-        `;
-      }
-
-      return html;
-    }
-
-    function selectRoutineDate(dateStr) {
-      if (!dateStr) return;
-      pauseRoutineTimer();
-      routineTimer.stepId = null;
-      state.selectedRoutineDate = dateStr;
-      state.guidedStepIndex = 0;
-      render();
-    }
-
-    function setExecutionMode(mode) {
-      state.executionMode = mode;
-      if (mode === 'guided') {
-        const prog = getDayRoutineProgress(state.selectedRoutineDate);
-        const firstUnchecked = prog.routine.steps.findIndex(s => !prog.completedIds.includes(s.id));
-        if (firstUnchecked !== -1) state.guidedStepIndex = firstUnchecked;
-        const step = prog.routine.steps[state.guidedStepIndex];
-        if (step) initRoutineTimer(step, false);
-      }
-      saveState();
-      render();
-    }
-
-    function resetSelectedDateRoutine() {
-      delete state.routineHistory[state.selectedRoutineDate];
-      state.guidedStepIndex = 0;
-      pauseRoutineTimer();
-      saveState();
-      render();
-      showToast('Routine décochée');
-    }
-
-    function openQuickModelPicker(dateStr) {
-      const current = getRoutineForDate(dateStr);
-      const html = `
-        <div class="p-5 pb-safe">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <span class="text-[11px] font-bold uppercase text-flow-sky">${formatHumanDate(dateStr)}</span>
-              <h3 class="text-base font-extrabold">Choisir le modèle du jour</h3>
-            </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-          </div>
-          <div class="space-y-2.5 mb-4 max-h-80 overflow-y-auto">
-            ${state.templates.map(tpl => {
-              const dur = tpl.steps.reduce((a, s) => a + (s.durationSec || 0), 0);
-              return `
-                <button onclick="applyModelToDate('${dateStr}', '${tpl.id}')" class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition active:scale-98 ${
-                  current.templateId === tpl.id
-                    ? 'bg-flow-purple/15 border-flow-purple text-slate-900 dark:text-white'
-                    : 'bg-slate-50 dark:bg-night-bg border-slate-200 dark:border-night-border'
-                }">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="text-2xl shrink-0">${tpl.icon}</span>
-                    <div class="min-w-0">
-                      <div class="font-extrabold text-sm truncate">${escapeHtml(tpl.name)}</div>
-                      <div class="text-xs text-slate-500 dark:text-[#94a3b8]">${tpl.steps.length} étapes • ${formatDurationShort(dur)}</div>
-                    </div>
-                  </div>
-                  ${current.templateId === tpl.id ? '<span class="text-flow-sky font-extrabold text-xs shrink-0 ml-2">Actif</span>' : ''}
-                </button>
-              `;
-            }).join('')}
-          </div>
-          ${state.dayOverrides[dateStr] ? `
-            <button onclick="revertDayToWeekly('${dateStr}')" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-night-bg text-xs font-bold text-slate-500 dark:text-[#94a3b8]">
-              ↺ Revenir au modèle automatique de la semaine
-            </button>
-          ` : ''}
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function applyModelToDate(dateStr, tplId) {
-      const tpl = state.templates.find(t => t.id === tplId);
-      if (!tpl) return;
-      state.dayOverrides[dateStr] = {
-        templateId: tpl.id,
-        customName: tpl.name,
-        icon: tpl.icon,
-        steps: JSON.parse(JSON.stringify(tpl.steps))
-      };
-      closeModal();
-      saveState();
-      render();
-      showToast(`Modèle « ${tpl.name} » appliqué !`, 'success');
-    }
-
-    function revertDayToWeekly(dateStr) {
-      delete state.dayOverrides[dateStr];
-      closeModal();
-      saveState();
-      render();
-      showToast('Planning automatique restauré');
-    }
-
+<!-- ... existing code ... -->
     function openAddOneOffStepModal(dateStr) {
+      window.onOneOffEmojiChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, '✨');
+        document.getElementById('oneoff-emoji-val').value = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
       const html = `
         <div class="p-5 pb-safe space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold">Ajouter une étape pour ce jour</h3>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
           </div>
-          <div class="flex gap-2">
-            <select id="oneoff-emoji" class="w-14 h-12 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-center text-xl">
-              ${EMOJI_PRESETS.map(e => `<option value="${e}">${e}</option>`).join('')}
-            </select>
-            <input id="oneoff-title" type="text" placeholder="Ex: Préparer sac de sport" class="flex-1 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple" />
+
+          <input type="hidden" id="oneoff-emoji-val" value="✨" />
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'oneoff-emoji',
+            currentEmoji: '✨',
+            onChangeFnName: 'onOneOffEmojiChange',
+            label: 'Émoji de l’étape'
+          })}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom de l’étape</label>
+            <input id="oneoff-title" type="text" placeholder="Ex: Préparer sac de sport" class="w-full h-12 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple" />
           </div>
+
           <div class="flex items-center gap-3">
             <span class="text-xs font-bold text-slate-500 dark:text-[#94a3b8]">Durée (minutes) :</span>
             <input id="oneoff-mins" type="number" min="1" max="120" value="5" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold text-center" />
@@ -1478,7 +238,8 @@
         showToast('Saisis un titre pour l’étape', 'error');
         return;
       }
-      const emoji = document.getElementById('oneoff-emoji').value || '✨';
+      const rawInp = document.getElementById('oneoff-emoji-input')?.value || document.getElementById('oneoff-emoji-val')?.value || '✨';
+      const emoji = extractFirstGrapheme(rawInp, '✨');
       const mins = Math.max(1, parseInt(document.getElementById('oneoff-mins').value, 10) || 5);
 
       const current = getRoutineForDate(dateStr);
@@ -1506,6 +267,12 @@
       if (!step) return;
       const mins = Math.max(1, Math.round((step.durationSec || 60) / 60));
 
+      window.onEditDayStepEmojiChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, step.emoji || '✨');
+        document.getElementById('edit-day-emoji-val').value = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
       const html = `
         <div class="p-5 pb-safe space-y-4">
           <div class="flex items-center justify-between">
@@ -1515,12 +282,20 @@
             </div>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
           </div>
-          <div class="flex gap-2">
-            <select id="edit-day-emoji" class="w-14 h-12 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-center text-xl">
-              ${EMOJI_PRESETS.map(e => `<option value="${e}" ${e === step.emoji ? 'selected' : ''}>${e}</option>`).join('')}
-            </select>
-            <input id="edit-day-title" type="text" value="${escapeHtml(step.title)}" class="flex-1 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple" />
+
+          <input type="hidden" id="edit-day-emoji-val" value="${escapeHtml(step.emoji)}" />
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'edit-day-emoji',
+            currentEmoji: step.emoji,
+            onChangeFnName: 'onEditDayStepEmojiChange',
+            label: 'Émoji de l’étape'
+          })}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom de l’étape</label>
+            <input id="edit-day-title" type="text" value="${escapeHtml(step.title)}" class="w-full h-12 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold focus:outline-none focus:border-flow-purple" />
           </div>
+
           <div class="flex items-center gap-3">
             <span class="text-xs font-bold text-slate-500 dark:text-[#94a3b8]">Durée (minutes) :</span>
             <input id="edit-day-mins" type="number" min="1" max="120" value="${mins}" class="w-20 px-3 py-2 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold text-center" />
@@ -1544,7 +319,8 @@
         showToast('Le titre est requis', 'error');
         return;
       }
-      const emoji = document.getElementById('edit-day-emoji').value || '✨';
+      const rawInp = document.getElementById('edit-day-emoji-input')?.value || document.getElementById('edit-day-emoji-val')?.value || '✨';
+      const emoji = extractFirstGrapheme(rawInp, '✨');
       const mins = Math.max(1, parseInt(document.getElementById('edit-day-mins').value, 10) || 1);
 
       const current = getRoutineForDate(dateStr);
@@ -1564,158 +340,16 @@
       render();
       showToast('Étape modifiée pour ce jour', 'success');
     }
-
-    function deleteDayStep(dateStr, stepId) {
-      const current = getRoutineForDate(dateStr);
-      if (current.steps.length <= 1) {
-        showToast('Conserve au moins une étape', 'error');
-        return;
-      }
-      const updatedSteps = current.steps.filter(s => s.id !== stepId);
-      state.dayOverrides[dateStr] = {
-        templateId: current.templateId,
-        customName: current.name,
-        icon: current.icon,
-        steps: updatedSteps
-      };
-      closeModal();
-      saveState();
-      render();
-      showToast('Étape retirée pour ce jour');
-    }
-
-    /* ==========================================================================
-       8. ONGLET 2 : MODÈLES & RÉPÉTITIONS HEBDOMADAIRES ("Modèles")
-       ========================================================================== */
-    function renderTemplatesTab() {
-      let html = `
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h1 class="text-2xl font-extrabold tracking-tight">Mes Modèles</h1>
-            <p class="text-xs text-slate-500 dark:text-[#94a3b8]">Configure tes routines et jours de répétition auto.</p>
-          </div>
-          <button onclick="openTemplateEditor(null)" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-xs shadow-lg shadow-flow-purple/25 active:scale-95">
-            + Nouveau
-          </button>
-        </div>
-
-        <div class="space-y-3 mb-6">
-          ${state.templates.map(tpl => {
-            const totalDur = tpl.steps.reduce((a, s) => a + (s.durationSec || 0), 0);
-            const assignedDays = DAYS_FR.filter(d => state.weeklySchedule[d.id] === tpl.id).map(d => d.short);
-            return `
-              <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
-                <div class="flex items-start justify-between gap-2 mb-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-night-bg flex items-center justify-center text-2xl shrink-0">
-                      ${tpl.icon}
-                    </div>
-                    <div class="min-w-0">
-                      <h3 class="font-extrabold text-base truncate">${escapeHtml(tpl.name)}</h3>
-                      <p class="text-xs text-slate-500 dark:text-[#94a3b8]">${tpl.steps.length} étape${tpl.steps.length > 1 ? 's' : ''} • ${formatDurationShort(totalDur)}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="duplicateTemplate('${tpl.id}')" title="Dupliquer" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border flex items-center justify-center text-xs active:scale-90">
-                      📋
-                    </button>
-                    <button onclick="openTemplateEditor('${tpl.id}')" title="Modifier" class="px-3 h-9 rounded-xl bg-flow-purple/15 text-flow-purple dark:text-flow-sky text-xs font-extrabold active:scale-95">
-                      ✏️ Éditer
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Aperçu des étapes -->
-                <div class="flex flex-wrap gap-1.5 mb-3">
-                  ${tpl.steps.map(s => `
-                    <span class="text-[11px] px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-night-bg text-slate-700 dark:text-[#94a3b8] font-semibold">
-                      ${s.emoji} ${escapeHtml(s.title)}
-                    </span>
-                  `).join('')}
-                </div>
-
-                <div class="pt-2.5 border-t border-slate-100 dark:border-night-border/70 flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-semibold text-slate-500 dark:text-[#94a3b8] truncate">
-                    ${assignedDays.length ? `Auto : <strong class="text-flow-sky">${assignedDays.join(', ')}</strong>` : 'À la demande'}
-                  </span>
-                  <button onclick="applyModelToDate('${addDays(getTodayStr(), 1)}', '${tpl.id}')" class="text-[11px] font-extrabold text-flow-purple dark:text-flow-violet shrink-0">
-                    Mettre pour demain →
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <!-- Répétitions automatiques par jour de la semaine -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
-          <h2 class="text-base font-extrabold mb-1">📅 Répétitions automatiques</h2>
-          <p class="text-xs text-slate-500 dark:text-[#94a3b8] mb-3">Modèle chargé automatiquement chaque matin.</p>
-          <div class="space-y-2">
-            ${DAYS_FR.map(day => `
-              <div class="flex items-center justify-between gap-3 py-1.5">
-                <span class="text-xs font-extrabold w-20">${day.full}</span>
-                <select onchange="updateWeeklyDay(${day.id}, this.value)" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-bold">
-                  ${state.templates.map(t => `<option value="${t.id}" ${state.weeklySchedule[day.id] === t.id ? 'selected' : ''}>${t.icon} ${escapeHtml(t.name)}</option>`).join('')}
-                </select>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-      return html;
-    }
-
-    function updateWeeklyDay(dayId, tplId) {
-      state.weeklySchedule[dayId] = tplId;
-      saveState();
-      render();
-      showToast('Planning hebdomadaire mis à jour', 'success');
-    }
-
-    function duplicateTemplate(tplId) {
-      const orig = state.templates.find(t => t.id === tplId);
-      if (!orig) return;
-      const copy = {
-        id: generateId('tpl'),
-        name: `${orig.name} (Copie)`,
-        icon: orig.icon,
-        steps: orig.steps.map(s => ({ ...s, id: generateId('step') }))
-      };
-      state.templates.push(copy);
-      saveState();
-      render();
-      showToast('Modèle dupliqué', 'success');
-    }
-
-    let editorDraft = null;
-
-    function openTemplateEditor(tplId) {
-      if (tplId) {
-        const found = state.templates.find(t => t.id === tplId);
-        if (!found) return;
-        const assignedDays = DAYS_FR.filter(d => state.weeklySchedule[d.id] === tplId).map(d => d.id);
-        editorDraft = JSON.parse(JSON.stringify(found));
-        editorDraft.assignedDays = assignedDays;
-        editorDraft.isNew = false;
-      } else {
-        editorDraft = {
-          id: generateId('tpl'),
-          name: 'Nouvelle routine',
-          icon: '✨',
-          assignedDays: [],
-          steps: [
-            { id: generateId('step'), emoji: '🚿', title: 'Se laver', durationSec: 600, note: '' },
-            { id: generateId('step'), emoji: '🪥', title: 'Se brosser les dents', durationSec: 180, note: '' }
-          ],
-          isNew: true
-        };
-      }
-      renderTemplateEditorModal();
-    }
-
+<!-- ... existing code ... -->
     function renderTemplateEditorModal() {
       if (!editorDraft) return;
+
+      window.onDraftTemplateIconChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, editorDraft.icon || '✨');
+        editorDraft.icon = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
+
       const html = `
         <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
           <h3 class="text-base font-extrabold">${editorDraft.isNew ? 'Créer un modèle' : 'Modifier le modèle'}</h3>
@@ -1723,11 +357,16 @@
         </div>
 
         <div class="p-5 overflow-y-auto space-y-4 flex-1">
-          <div class="flex gap-2">
-            <select onchange="editorDraft.icon = this.value" class="w-14 h-12 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-center text-2xl">
-              ${EMOJI_PRESETS.map(e => `<option value="${e}" ${e === editorDraft.icon ? 'selected' : ''}>${e}</option>`).join('')}
-            </select>
-            <input type="text" value="${escapeHtml(editorDraft.name)}" oninput="editorDraft.name = this.value" placeholder="Nom du modèle" class="flex-1 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold" />
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'tpl-icon',
+            currentEmoji: editorDraft.icon,
+            onChangeFnName: 'onDraftTemplateIconChange',
+            label: 'Émoji du modèle'
+          })}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Nom du modèle</label>
+            <input type="text" value="${escapeHtml(editorDraft.name)}" oninput="editorDraft.name = this.value" placeholder="Nom du modèle" class="w-full h-12 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold focus:outline-none focus:border-flow-purple" />
           </div>
 
           <!-- Sélection rapide des jours de répétition auto pour ce modèle -->
@@ -1760,9 +399,15 @@
               return `
                 <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2">
                   <div class="flex items-center gap-2">
-                    <select onchange="editorDraft.steps[${idx}].emoji = this.value" class="w-11 h-10 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center text-lg shrink-0">
-                      ${EMOJI_PRESETS.map(e => `<option value="${e}" ${e === s.emoji ? 'selected' : ''}>${e}</option>`).join('')}
-                    </select>
+                    <input
+                      type="text"
+                      value="${escapeHtml(s.emoji)}"
+                      placeholder="😀"
+                      onfocus="this.select()"
+                      oninput="updateDraftStepEmoji(${idx}, this.value)"
+                      title="Tape n'importe quel émoji"
+                      class="w-12 h-10 rounded-xl bg-white dark:bg-night-card border border-flow-purple/40 text-center text-xl shrink-0 focus:outline-none focus:border-flow-purple"
+                    />
                     <input type="text" value="${escapeHtml(s.title)}" oninput="editorDraft.steps[${idx}].title = this.value" placeholder="Action (ex: Se laver)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-bold" />
                     <div class="flex items-center gap-1 shrink-0">
                       <button onclick="moveDraftStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↑</button>
@@ -1791,469 +436,22 @@
       openModalWithHTML(html);
     }
 
-    function toggleDraftDay(dayId) {
-      if (!editorDraft) return;
-      const idx = editorDraft.assignedDays.indexOf(dayId);
-      if (idx > -1) editorDraft.assignedDays.splice(idx, 1);
-      else editorDraft.assignedDays.push(dayId);
-      renderTemplateEditorModal();
+    function updateDraftStepEmoji(idx, rawVal) {
+      if (!editorDraft || !editorDraft.steps[idx]) return;
+      const trimmed = (rawVal || '').trim();
+      if (!trimmed) return;
+      editorDraft.steps[idx].emoji = extractFirstGrapheme(trimmed, '✨');
     }
-
-    function addStepToDraft() {
-      editorDraft.steps.push({ id: generateId('step'), emoji: '✨', title: '', durationSec: 300, note: '' });
-      renderTemplateEditorModal();
-    }
-
-    function moveDraftStep(idx, dir) {
-      const target = idx + dir;
-      if (target < 0 || target >= editorDraft.steps.length) return;
-      [editorDraft.steps[idx], editorDraft.steps[target]] = [editorDraft.steps[target], editorDraft.steps[idx]];
-      renderTemplateEditorModal();
-    }
-
-    function removeDraftStep(idx) {
-      if (editorDraft.steps.length <= 1) {
-        showToast('Conserve au moins une étape', 'error');
-        return;
-      }
-      editorDraft.steps.splice(idx, 1);
-      renderTemplateEditorModal();
-    }
-
-    function saveTemplateDraft() {
-      const cleanName = (editorDraft.name || '').trim();
-      if (!cleanName) {
-        showToast('Saisis un nom de modèle', 'error');
-        return;
-      }
-      const validSteps = editorDraft.steps.filter(s => (s.title || '').trim() !== '').map(s => ({ ...s, title: s.title.trim() }));
-      if (!validSteps.length) {
-        showToast('Ajoute au moins une étape nommée', 'error');
-        return;
-      }
-
-      const payload = { id: editorDraft.id, name: cleanName, icon: editorDraft.icon || '✨', steps: validSteps };
-      if (editorDraft.isNew) state.templates.push(payload);
-      else {
-        const idx = state.templates.findIndex(t => t.id === payload.id);
-        if (idx !== -1) state.templates[idx] = payload;
-      }
-
-      // Mise à jour des jours de répétition automatique
-      const assigned = editorDraft.assignedDays || [];
-      DAYS_FR.forEach(d => {
-        if (assigned.includes(d.id)) {
-          state.weeklySchedule[d.id] = payload.id;
-        } else if (state.weeklySchedule[d.id] === payload.id && state.templates.length > 1) {
-          const fallback = state.templates.find(t => t.id !== payload.id);
-          if (fallback) state.weeklySchedule[d.id] = fallback.id;
-        }
-      });
-
-      editorDraft = null;
-      closeModal();
-      saveState();
-      render();
-      showToast('Modèle enregistré', 'success');
-    }
-
-    function deleteTemplate(tplId) {
-      if (state.templates.length <= 1) {
-        showToast('Conserve au moins un modèle', 'error');
-        return;
-      }
-      state.templates = state.templates.filter(t => t.id !== tplId);
-      const fallbackId = state.templates[0].id;
-      Object.keys(state.weeklySchedule).forEach(d => {
-        if (state.weeklySchedule[d] === tplId) state.weeklySchedule[d] = fallbackId;
-      });
-      closeModal();
-      saveState();
-      render();
-      showToast('Modèle supprimé');
-    }
-
-    /* ==========================================================================
-       9. ONGLET 3 : PROGRAMME DE SPORT HORAIRE 100% MODULABLE ("Sport")
-       ========================================================================== */
-    function renderSportTab() {
-      const sp = state.sport;
-      const info = getNextSportReminderInfo(new Date());
-      const activeProg = getActiveSportProgram();
-      const exercises = activeProg ? activeProg.exercises : [];
-      const todayLogs = getTodaySportLogs();
-      const totalTodayVolume = todayLogs.reduce((acc, l) => acc + l.reps, 0);
-
-      const todayByEx = {};
-      todayLogs.forEach(l => {
-        todayByEx[l.exerciseName] = (todayByEx[l.exerciseName] || 0) + l.reps;
-      });
-
-      const activeDaysLabels = DAYS_FR.filter(d => (sp.activeDays || []).includes(d.id)).map(d => d.short).join(', ');
-
-      let html = `
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h1 class="text-2xl font-extrabold tracking-tight">Défi Sport Horaire</h1>
-            <p class="text-xs text-slate-500 dark:text-[#94a3b8]">100% modulable : adapte tes exercices à tout moment.</p>
-          </div>
-          <button onclick="openSportSettingsModal()" class="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95">
-            <span>⚙️ Horaires</span>
-          </button>
-        </div>
-
-        <!-- Sélecteur rapide de Programme Sport + Bouton Gestion Modulable -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
-          ${sp.programs.map(prog => {
-            const isSel = prog.id === sp.activeProgramId;
-            return `
-              <button onclick="selectSportProgram('${prog.id}')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap border transition active:scale-95 flex items-center gap-1.5 shrink-0 ${
-                isSel
-                  ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white border-transparent shadow-md shadow-flow-purple/25'
-                  : 'bg-white dark:bg-night-card border-slate-200 dark:border-night-border text-slate-600 dark:text-[#94a3b8]'
-              }">
-                <span>${prog.icon}</span>
-                <span>${escapeHtml(prog.name)}</span>
-              </button>
-            `;
-          }).join('')}
-          <button onclick="openSportProgramsManagerModal()" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap border border-dashed border-flow-purple/60 text-flow-purple dark:text-flow-sky bg-flow-purple/10 shrink-0 active:scale-95">
-            ✏️ Programmes
-          </button>
-        </div>
-
-        <!-- Carte d'alerte mise en avant si l'heure vient de sonner -->
-        ${isSportDueAlert ? `
-          <div class="p-4 rounded-3xl bg-gradient-to-r from-flow-purple via-flow-violet to-flow-blue text-white shadow-xl mb-4 animate-pop glow-active">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-xs font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">🔔 Rappel Horaire</span>
-              <button onclick="dismissSportAlert()" class="text-xs font-bold text-white/80 hover:text-white">Ignorer ✕</button>
-            </div>
-            <h2 class="text-lg font-extrabold">C’est l’heure de ta série !</h2>
-            <p class="text-xs text-white/90">Touche un exercice ci-dessous pour valider ta série.</p>
-          </div>
-        ` : ''}
-
-        <!-- Carte supérieure "Rappel Horaire" -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm mb-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-flow-purple dark:text-flow-sky">
-                ${sp.active ? (info.inWindow ? `Prochain rappel à ${info.nextTimeStr}` : `Hors plage (${sp.startHour}h–${sp.endHour}h)`) : 'Rappels en pause'}
-              </div>
-              <div id="sport-countdown-text" class="text-2xl font-extrabold font-mono mt-0.5">
-                ${sp.active ? info.countdownFormatted : 'En pause'}
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button onclick="testNotificationAndSound()" title="Tester l'alerte" class="px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-extrabold text-slate-700 dark:text-white active:scale-95">
-                🔔 Tester
-              </button>
-              <button onclick="toggleSportActive()" class="px-3.5 py-2.5 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 transition active:scale-95 ${
-                sp.active
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-slate-100 dark:bg-night-bg text-slate-500 dark:text-[#94a3b8] border border-slate-200 dark:border-night-border'
-              }">
-                <span class="w-2 h-2 rounded-full ${sp.active ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}"></span>
-                <span>${sp.active ? 'Actif' : 'Pause'}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Barre de progression linéaire -->
-          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-night-bg overflow-hidden mb-2.5">
-            <div id="sport-progress-bar" class="h-full bg-gradient-to-r from-flow-purple via-flow-violet to-flow-sky transition-all duration-700" style="width: ${info.progressPercent}%"></div>
-          </div>
-
-          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-[#94a3b8] gap-2">
-            <span>⏰ ${String(sp.startHour).padStart(2, '0')}h–${String(sp.endHour).padStart(2, '0')}h (${sp.mode === 'hourly_exact' ? ':00' : `${sp.intervalMin}m`})</span>
-            <span class="truncate">📅 ${activeDaysLabels || 'Aucun jour'}</span>
-          </div>
-        </div>
-
-        <!-- En-tête de gestion modulable des exercices -->
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-white">
-            Exercices (${exercises.length})
-          </h2>
-          <div class="flex items-center gap-2">
-            <button onclick="openExercisesManagerModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-extrabold text-slate-700 dark:text-[#f8fafc] active:scale-95">
-              ⚙️ Ordre / Liste
-            </button>
-            <button onclick="openExerciseEditorModal(null)" class="px-3 py-1.5 rounded-xl bg-flow-purple/15 border border-flow-purple/30 text-xs font-extrabold text-flow-purple dark:text-flow-sky active:scale-95">
-              + Exercice
-            </button>
-          </div>
-        </div>
-
-        <!-- Grille tactile de validation rapide (1 clic) avec objectif quotidien et bouton d'édition -->
-        <div class="grid grid-cols-2 gap-3 mb-5">
-          ${exercises.map(ex => {
-            const doneToday = todayByEx[ex.name] || 0;
-            const goal = ex.dailyGoal || (ex.defaultQty * 5);
-            const pct = Math.min(100, Math.round((doneToday / Math.max(1, goal)) * 100));
-            const accentObj = SPORT_ACCENTS[ex.accent] || SPORT_ACCENTS.purple;
-            const unitLabel = ex.unit || 'reps';
-
-            return `
-              <div class="p-3.5 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-2xl">${ex.icon}</span>
-                    <button onclick="openExerciseEditorModal('${ex.id}')" title="Modifier ou remplacer cet exercice" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-night-bg border border-slate-200/70 dark:border-night-border flex items-center justify-center text-xs text-slate-500 dark:text-[#94a3b8] hover:text-flow-sky active:scale-90">
-                      ✏️
-                    </button>
-                  </div>
-                  <div class="font-extrabold text-sm leading-tight truncate mb-1">${escapeHtml(ex.name)}</div>
-                  <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-[#94a3b8] mb-1.5">
-                    <span>Auj: <strong class="text-slate-800 dark:text-white">${doneToday}</strong>/${goal} ${unitLabel}</span>
-                    <span class="font-bold ${accentObj.text}">${pct}%</span>
-                  </div>
-                  <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-night-bg overflow-hidden mb-3">
-                    <div class="h-full ${accentObj.bar} transition-all duration-300" style="width: ${pct}%"></div>
-                  </div>
-                </div>
-
-                <div class="flex gap-1.5">
-                  <button onclick="logSportSet('${ex.id}')" class="flex-1 py-3 px-2 rounded-2xl bg-gradient-to-r ${accentObj.gradient} text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition truncate">
-                    +${ex.defaultQty} ${unitLabel === 'reps' ? '' : unitLabel}
-                  </button>
-                  <button onclick="openCustomRepsModal('${ex.id}')" title="Autre quantité" class="px-2.5 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-extrabold text-slate-600 dark:text-[#94a3b8] active:scale-95">
-                    +
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <!-- Journal chronologique d'aujourd'hui -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-base font-extrabold">Journal d’aujourd’hui</h3>
-              <p class="text-xs text-slate-500 dark:text-[#94a3b8]">${todayLogs.length} série${todayLogs.length > 1 ? 's' : ''} validée${todayLogs.length > 1 ? 's' : ''}</p>
-            </div>
-            <div class="text-right">
-              <div class="text-xl font-extrabold bg-gradient-to-r from-flow-violet to-flow-sky bg-clip-text text-transparent">${totalTodayVolume} total</div>
-            </div>
-          </div>
-
-          ${todayLogs.length === 0 ? `
-            <div class="py-6 text-center text-xs text-slate-400 dark:text-[#94a3b8]">
-              Aucune série enregistrée aujourd’hui. Touche un bouton ci-dessus pour démarrer !
-            </div>
-          ` : `
-            <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-              ${todayLogs.map(log => {
-                const timeStr = `${String(log.hour).padStart(2, '0')}:${String(log.minute).padStart(2, '0')}`;
-                const unitTxt = log.unit || 'reps';
-                return `
-                  <div class="px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/70 dark:border-night-border flex items-center justify-between text-xs">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="font-mono font-bold text-slate-400 shrink-0">${timeStr}</span>
-                      <span class="text-base shrink-0">${log.icon || '💪'}</span>
-                      <span class="font-extrabold text-slate-800 dark:text-white truncate">${log.reps} ${unitTxt} — ${escapeHtml(log.exerciseName)}</span>
-                    </div>
-                    <button onclick="deleteSportLog('${log.id}')" title="Supprimer cette entrée" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 font-bold shrink-0">
-                      ✕
-                    </button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
-        </div>
-      `;
-
-      return html;
-    }
-
-    function selectSportProgram(progId) {
-      state.sport.activeProgramId = progId;
-      saveState();
-      render();
-      const prog = getActiveSportProgram();
-      if (prog) showToast(`Programme « ${prog.name} » activé`, 'success');
-    }
-
-    function toggleSportActive() {
-      state.sport.active = !state.sport.active;
-      saveState();
-      render();
-      showToast(state.sport.active ? 'Rappels sport activés' : 'Rappels sport en pause');
-    }
-
-    function dismissSportAlert() {
-      isSportDueAlert = false;
-      render();
-    }
-
-    function openCustomRepsModal(exerciseId) {
-      const ex = getActiveSportExercises().find(e => e.id === exerciseId);
-      if (!ex) return;
-      const unitTxt = ex.unit || 'reps';
-      const quickPresets = [5, 10, 15, 20, 30, 50];
-
-      const html = `
-        <div class="p-5 pb-safe space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold">${ex.icon} ${escapeHtml(ex.name)} — Quantité libre</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            ${quickPresets.map(val => `
-              <button onclick="closeModal(); logSportSet('${ex.id}', ${val});" class="py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border font-extrabold text-sm text-flow-purple dark:text-flow-sky active:scale-95">
-                +${val} ${unitTxt}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="flex items-center justify-center gap-3 pt-2">
-            <input id="custom-reps-input" type="number" min="1" max="1000" value="${ex.defaultQty}" class="w-32 py-3 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-2xl font-extrabold text-center focus:outline-none focus:border-flow-purple" />
-            <span class="text-sm font-bold text-slate-500">${unitTxt}</span>
-          </div>
-
-          <button onclick="submitCustomReps('${ex.id}')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm shadow-lg">
-            Valider cette série
-          </button>
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function submitCustomReps(exerciseId) {
-      const val = document.getElementById('custom-reps-input').value;
-      closeModal();
-      logSportSet(exerciseId, val);
-    }
-
-    function openSportSettingsModal() {
-      const sp = state.sport;
-      const html = `
-        <div class="p-5 pb-safe space-y-4 overflow-y-auto">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold">⚙️ Horaires & Jours actifs</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Rythme des rappels</label>
-            <select id="sport-mode-select" onchange="toggleIntervalInputVisibility()" class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold">
-              <option value="hourly_exact" ${sp.mode === 'hourly_exact' ? 'selected' : ''}>Chaque heure pile (:00)</option>
-              <option value="interval" ${sp.mode === 'interval' ? 'selected' : ''}>Intervalle personnalisé (minutes)</option>
-            </select>
-          </div>
-
-          <div id="sport-interval-box" class="${sp.mode === 'interval' ? '' : 'hidden'}">
-            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Intervalle (en minutes)</label>
-            <select id="sport-interval-select" class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold">
-              ${[30, 45, 60, 90, 120].map(m => `<option value="${m}" ${Number(sp.intervalMin) === m ? 'selected' : ''}>Toutes les ${m} minutes</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Heure de début</label>
-              <select id="sport-start-hour" class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold">
-                ${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${Number(sp.startHour) === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Heure de fin</label>
-              <select id="sport-end-hour" class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-bold">
-                ${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${Number(sp.endHour) === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Jours actifs</label>
-            <div class="grid grid-cols-7 gap-1.5">
-              ${DAYS_FR.map(d => {
-                const isChecked = (sp.activeDays || []).includes(d.id);
-                return `
-                  <label class="cursor-pointer">
-                    <input type="checkbox" name="sport-active-day" value="${d.id}" ${isChecked ? 'checked' : ''} class="peer hidden" />
-                    <div class="py-2.5 rounded-xl text-center text-xs font-extrabold border border-slate-200 dark:border-night-border bg-slate-100 dark:bg-night-bg text-slate-500 peer-checked:bg-gradient-to-r peer-checked:from-flow-purple peer-checked:to-flow-blue peer-checked:text-white peer-checked:border-transparent transition">
-                      ${d.short}
-                    </div>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <button onclick="saveSportSettings()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm shadow-lg">
-            Enregistrer les horaires
-          </button>
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function toggleIntervalInputVisibility() {
-      const mode = document.getElementById('sport-mode-select').value;
-      const box = document.getElementById('sport-interval-box');
-      if (mode === 'interval') box.classList.remove('hidden');
-      else box.classList.add('hidden');
-    }
-
-    function saveSportSettings() {
-      const mode = document.getElementById('sport-mode-select').value;
-      const intervalMin = parseInt(document.getElementById('sport-interval-select').value, 10) || 60;
-      const startHour = parseInt(document.getElementById('sport-start-hour').value, 10);
-      const endHour = parseInt(document.getElementById('sport-end-hour').value, 10);
-
-      if (endHour <= startHour) {
-        showToast('L’heure de fin doit être après l’heure de début.', 'error');
-        return;
-      }
-
-      const dayCheckboxes = document.querySelectorAll('input[name="sport-active-day"]:checked');
-      const activeDays = Array.from(dayCheckboxes).map(cb => parseInt(cb.value, 10));
-
-      state.sport.mode = mode;
-      state.sport.intervalMin = intervalMin;
-      state.sport.startHour = startHour;
-      state.sport.endHour = endHour;
-      state.sport.activeDays = activeDays;
-      closeModal();
-      saveState();
-      render();
-      showToast('Horaires et jours enregistrés', 'success');
-    }
-
-    /* ==========================================================================
-       9B. ÉDITEUR COMPLET D'EXERCICE & GESTIONNAIRE DE PROGRAMMES SPORT
-       ========================================================================== */
-    let exerciseEditorDraft = null;
-
-    function openExerciseEditorModal(exerciseId = null) {
-      const exercises = getActiveSportExercises();
-      const existing = exerciseId ? exercises.find(e => e.id === exerciseId) : null;
-
-      exerciseEditorDraft = existing
-        ? { ...existing, isNew: false }
-        : {
-            id: generateId('ex'),
-            name: '',
-            icon: '💪',
-            defaultQty: 10,
-            unit: 'reps',
-            dailyGoal: 50,
-            accent: 'purple',
-            isNew: true
-          };
-
-      renderExerciseEditorModal();
-    }
-
+<!-- ... existing code ... -->
     function renderExerciseEditorModal() {
       const d = exerciseEditorDraft;
       if (!d) return;
+
+      window.onExerciseEmojiChange = (val, idPrefix) => {
+        const em = extractFirstGrapheme(val, d.icon || '💪');
+        exerciseEditorDraft.icon = em;
+        syncEmojiPreviewDOM(idPrefix, em);
+      };
 
       const html = `
         <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
@@ -2267,196 +465,16 @@
             <input type="text" value="${escapeHtml(d.name)}" oninput="exerciseEditorDraft.name = this.value" placeholder="Ex: Tractions, Burpees, Fentes, Gainage..." class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold focus:outline-none focus:border-flow-purple" />
           </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Icône</label>
-            <div class="grid grid-cols-5 gap-2">
-              ${SPORT_ICONS.map(ic => `
-                <button type="button" onclick="exerciseEditorDraft.icon = '${ic}'; renderExerciseEditorModal();" class="py-2.5 rounded-2xl text-xl border transition active:scale-95 ${
-                  d.icon === ic
-                    ? 'bg-flow-purple/20 border-flow-purple shadow-sm'
-                    : 'bg-slate-100 dark:bg-night-bg border-slate-200 dark:border-night-border'
-                }">
-                  ${ic}
-                </button>
-              `).join('')}
-            </div>
-          </div>
+          ${renderUniversalEmojiPicker({
+            idPrefix: 'ex-icon',
+            currentEmoji: d.icon,
+            suggestions: SPORT_ICONS,
+            onChangeFnName: 'onExerciseEmojiChange',
+            label: 'Émoji de l’exercice'
+          })}
 
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Bouton rapide (+)</label>
-              <input type="number" min="1" max="500" value="${d.defaultQty}" oninput="exerciseEditorDraft.defaultQty = Math.max(1, parseInt(this.value, 10) || 1)" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold text-center" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Unité</label>
-              <select onchange="exerciseEditorDraft.unit = this.value" class="w-full px-3 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold">
-                <option value="reps" ${d.unit === 'reps' ? 'selected' : ''}>reps (répétitions)</option>
-                <option value="sec" ${d.unit === 'sec' ? 'selected' : ''}>sec (secondes)</option>
-                <option value="min" ${d.unit === 'min' ? 'selected' : ''}>min (minutes)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Objectif quotidien cible</label>
-            <input type="number" min="1" max="5000" value="${d.dailyGoal}" oninput="exerciseEditorDraft.dailyGoal = Math.max(1, parseInt(this.value, 10) || 10)" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-sm font-extrabold" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-1.5">Couleur d’accent</label>
-            <div class="grid grid-cols-5 gap-2">
-              ${Object.entries(SPORT_ACCENTS).map(([key, info]) => `
-                <button type="button" onclick="exerciseEditorDraft.accent = '${key}'; renderExerciseEditorModal();" class="py-2.5 px-1 rounded-2xl border text-[11px] font-extrabold flex flex-col items-center gap-1 transition active:scale-95 ${
-                  d.accent === key
-                    ? 'bg-slate-200/80 dark:bg-night-cardHover border-white text-slate-900 dark:text-white'
-                    : 'bg-slate-100 dark:bg-night-bg border-slate-200 dark:border-night-border text-slate-500'
-                }">
-                  <span class="w-4 h-4 rounded-full bg-gradient-to-r ${info.gradient}"></span>
-                  <span>${info.label}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="p-4 border-t border-slate-200 dark:border-night-border flex gap-2 shrink-0 pb-safe">
-          ${!d.isNew ? `
-            <button onclick="deleteSingleExercise('${d.id}')" class="px-4 py-3.5 rounded-2xl bg-rose-500/15 text-rose-500 font-extrabold text-xs">
-              🗑️ Suppr.
-            </button>
-          ` : ''}
-          <button onclick="closeModal()" class="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-night-bg font-bold text-xs text-slate-500">
-            Annuler
-          </button>
-          <button onclick="saveExerciseEditorDraft()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-xs shadow-lg">
-            Enregistrer
-          </button>
-        </div>
-      `;
-
-      openModalWithHTML(html);
-    }
-
-    function saveExerciseEditorDraft() {
-      const d = exerciseEditorDraft;
-      if (!d) return;
-      const cleanName = (d.name || '').trim();
-      if (!cleanName) {
-        showToast('Saisis un nom pour l’exercice.', 'error');
-        return;
-      }
-
-      const prog = getActiveSportProgram();
-      if (!prog) return;
-
-      const payload = {
-        id: d.id,
-        name: cleanName,
-        icon: d.icon || '💪',
-        defaultQty: Math.max(1, parseInt(d.defaultQty, 10) || 10),
-        unit: d.unit || 'reps',
-        dailyGoal: Math.max(1, parseInt(d.dailyGoal, 10) || 50),
-        accent: d.accent || 'purple'
-      };
-
-      if (d.isNew) {
-        prog.exercises.push(payload);
-      } else {
-        const idx = prog.exercises.findIndex(e => e.id === d.id);
-        if (idx !== -1) prog.exercises[idx] = payload;
-      }
-
-      exerciseEditorDraft = null;
-      closeModal();
-      saveState();
-      render();
-      showToast(`Exercice « ${payload.name} » enregistré !`, 'success');
-    }
-
-    function deleteSingleExercise(exId) {
-      const prog = getActiveSportProgram();
-      if (!prog) return;
-      if (prog.exercises.length <= 1) {
-        showToast('Conserve au moins un exercice dans ce programme.', 'error');
-        return;
-      }
-      prog.exercises = prog.exercises.filter(e => e.id !== exId);
-      exerciseEditorDraft = null;
-      closeModal();
-      saveState();
-      render();
-      showToast('Exercice supprimé');
-    }
-
-    function openExercisesManagerModal() {
-      const prog = getActiveSportProgram();
-      if (!prog) return;
-      const exList = prog.exercises;
-
-      const html = `
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-night-border flex items-center justify-between shrink-0">
-          <div>
-            <span class="text-[10px] font-bold uppercase text-flow-sky">Programme : ${escapeHtml(prog.name)}</span>
-            <h3 class="text-base font-extrabold">Ordre & Liste des exercices</h3>
-          </div>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-        </div>
-
-        <div class="p-5 overflow-y-auto space-y-2.5 flex-1">
-          ${exList.map((ex, idx) => `
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-xl">${ex.icon}</span>
-                <div class="min-w-0">
-                  <div class="font-extrabold text-xs truncate">${escapeHtml(ex.name)}</div>
-                  <div class="text-[11px] text-slate-400">+${ex.defaultQty} ${ex.unit} • Obj: ${ex.dailyGoal}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="moveSportExercise(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↑</button>
-                <button onclick="moveSportExercise(${idx}, 1)" ${idx === exList.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs disabled:opacity-30">↓</button>
-                <button onclick="openExerciseEditorModal('${ex.id}')" class="w-8 h-8 rounded-xl bg-flow-purple/15 text-flow-purple dark:text-flow-sky text-xs">✏️</button>
-                <button onclick="removeSportExerciseAt(${idx})" class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 font-bold text-xs">✕</button>
-              </div>
-            </div>
-          `).join('')}
-
-          <button onclick="openExerciseEditorModal(null)" class="w-full py-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-night-border text-xs font-extrabold text-flow-purple dark:text-flow-sky">
-            + Ajouter un nouvel exercice
-          </button>
-        </div>
-
-        <div class="p-4 border-t border-slate-200 dark:border-night-border shrink-0 pb-safe">
-          <button onclick="closeModal(); saveState(); render();" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm">
-            Terminer
-          </button>
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function moveSportExercise(idx, dir) {
-      const prog = getActiveSportProgram();
-      if (!prog) return;
-      const target = idx + dir;
-      if (target < 0 || target >= prog.exercises.length) return;
-      [prog.exercises[idx], prog.exercises[target]] = [prog.exercises[target], prog.exercises[idx]];
-      saveState();
-      openExercisesManagerModal();
-    }
-
-    function removeSportExerciseAt(idx) {
-      const prog = getActiveSportProgram();
-      if (!prog) return;
-      if (prog.exercises.length <= 1) {
-        showToast('Conserve au moins un exercice.', 'error');
-        return;
-      }
-      prog.exercises.splice(idx, 1);
-      saveState();
-      openExercisesManagerModal();
-    }
-
+<!-- ... existing code ... -->
     function openSportProgramsManagerModal() {
       const progs = state.sport.programs;
       const html = `
@@ -2469,9 +487,15 @@
           ${progs.map((p, idx) => `
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border space-y-2.5">
               <div class="flex items-center gap-2">
-                <select onchange="updateSportProgramField(${idx}, 'icon', this.value)" class="w-12 h-10 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-center text-lg">
-                  ${SPORT_ICONS.map(ic => `<option value="${ic}" ${ic === p.icon ? 'selected' : ''}>${ic}</option>`).join('')}
-                </select>
+                <input
+                  type="text"
+                  value="${escapeHtml(p.icon)}"
+                  placeholder="🔥"
+                  onfocus="this.select()"
+                  oninput="updateSportProgramEmoji(${idx}, this.value)"
+                  title="Tape n'importe quel émoji"
+                  class="w-12 h-10 rounded-xl bg-white dark:bg-night-card border border-flow-purple/40 text-center text-xl shrink-0 focus:outline-none focus:border-flow-purple"
+                />
                 <input type="text" value="${escapeHtml(p.name)}" oninput="updateSportProgramField(${idx}, 'name', this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-extrabold" />
                 <button onclick="deleteSportProgram('${p.id}')" class="w-9 h-10 rounded-xl bg-rose-500/10 text-rose-500 font-bold text-xs">✕</button>
               </div>
@@ -2498,553 +522,13 @@
       openModalWithHTML(html);
     }
 
-    function updateSportProgramField(idx, field, val) {
+    function updateSportProgramEmoji(idx, rawVal) {
       if (!state.sport.programs[idx]) return;
-      state.sport.programs[idx][field] = val;
+      const trimmed = (rawVal || '').trim();
+      if (!trimmed) return;
+      state.sport.programs[idx].icon = extractFirstGrapheme(trimmed, '🔥');
       saveState();
     }
 
-    function createNewSportProgram() {
-      const newProg = {
-        id: generateId('prog'),
-        name: 'Nouveau Programme',
-        icon: '🔥',
-        exercises: [
-          { id: generateId('ex'), name: 'Pompes', defaultQty: 10, unit: 'reps', dailyGoal: 50, icon: '💪', accent: 'purple' }
-        ]
-      };
-      state.sport.programs.push(newProg);
-      state.sport.activeProgramId = newProg.id;
-      saveState();
-      openSportProgramsManagerModal();
-    }
-
-    function deleteSportProgram(progId) {
-      if (state.sport.programs.length <= 1) {
-        showToast('Conserve au moins un programme sport.', 'error');
-        return;
-      }
-      state.sport.programs = state.sport.programs.filter(p => p.id !== progId);
-      if (state.sport.activeProgramId === progId) {
-        state.sport.activeProgramId = state.sport.programs[0].id;
-      }
-      saveState();
-      openSportProgramsManagerModal();
-    }
-
-    /* ==========================================================================
-       10. ONGLET 4 : STATISTIQUES (CALENDRIER 14J, SPORT PÉRIODES & NAVIGATION) & RÉGLAGES
-       ========================================================================== */
-    function computeSportAnalytics(period, offset = 0) {
-      const now = new Date();
-      const todayStr = getTodayStr();
-      const logs = state.sport.logs || [];
-
-      let filteredLogs = [];
-      let chartLabels = [];
-      let chartValues = [];
-      let subtitle = '';
-      let activeDaysCount = 1;
-
-      if (period === 'day') {
-        const targetDateStr = addDays(todayStr, offset);
-        filteredLogs = logs.filter(l => l.dateStr === targetDateStr);
-        subtitle = formatHumanDate(targetDateStr);
-        activeDaysCount = filteredLogs.length > 0 ? 1 : 0;
-
-        for (let h = 6; h <= 23; h++) {
-          chartLabels.push(`${h}h`);
-          const sum = filteredLogs.filter(l => l.hour === h).reduce((a, b) => a + b.reps, 0);
-          chartValues.push(sum);
-        }
-      } else if (period === 'week') {
-        const endDateStr = addDays(todayStr, offset * 7);
-        const dayDates = [];
-        for (let i = 6; i >= 0; i--) {
-          const dStr = addDays(endDateStr, -i);
-          dayDates.push(dStr);
-          const dt = parseDateLocal(dStr);
-          chartLabels.push(dt.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 3));
-          const sum = logs.filter(l => l.dateStr === dStr).reduce((a, b) => a + b.reps, 0);
-          chartValues.push(sum);
-        }
-        const firstDt = parseDateLocal(dayDates[0]);
-        const lastDt = parseDateLocal(dayDates[6]);
-        subtitle = `${firstDt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${lastDt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
-        const dateSet = new Set(dayDates);
-        filteredLogs = logs.filter(l => dateSet.has(l.dateStr));
-      } else if (period === 'month') {
-        const refDate = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        const y = refDate.getFullYear();
-        const m = refDate.getMonth();
-        const daysInMonth = new Date(y, m + 1, 0).getDate();
-        const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
-        subtitle = refDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-        filteredLogs = logs.filter(l => l.dateStr && l.dateStr.startsWith(prefix));
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dStr = `${prefix}-${String(d).padStart(2, '0')}`;
-          chartLabels.push(String(d));
-          const sum = filteredLogs.filter(l => l.dateStr === dStr).reduce((a, b) => a + b.reps, 0);
-          chartValues.push(sum);
-        }
-      } else if (period === 'year') {
-        const y = now.getFullYear() + offset;
-        const prefix = `${y}-`;
-        subtitle = `Année ${y}`;
-        filteredLogs = logs.filter(l => l.dateStr && l.dateStr.startsWith(prefix));
-
-        const monthsShort = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-        const monthlySums = Array(12).fill(0);
-        filteredLogs.forEach(l => {
-          const mIdx = parseInt(l.dateStr.split('-')[1], 10) - 1;
-          if (mIdx >= 0 && mIdx < 12) monthlySums[mIdx] += l.reps;
-        });
-        chartLabels = monthsShort;
-        chartValues = monthlySums;
-      }
-
-      const totalVolume = filteredLogs.reduce((a, b) => a + b.reps, 0);
-
-      const byDayMap = {};
-      filteredLogs.forEach(l => {
-        byDayMap[l.dateStr] = (byDayMap[l.dateStr] || 0) + l.reps;
-      });
-      const activeDayValues = Object.values(byDayMap);
-      activeDaysCount = activeDayValues.length;
-      const avgPerActiveDay = activeDaysCount > 0 ? Math.round(totalVolume / activeDaysCount) : 0;
-      const bestDayVolume = activeDayValues.length > 0 ? Math.max(...activeDayValues) : 0;
-
-      const byExercise = {};
-      filteredLogs.forEach(l => {
-        const key = `${l.exerciseName}__${l.unit || 'reps'}`;
-        if (!byExercise[key]) {
-          byExercise[key] = { name: l.exerciseName, unit: l.unit || 'reps', icon: l.icon || '💪', reps: 0, sets: 0 };
-        }
-        byExercise[key].reps += l.reps;
-        byExercise[key].sets += 1;
-      });
-      const exerciseBreakdown = Object.values(byExercise).sort((a, b) => b.reps - a.reps);
-
-      return {
-        subtitle,
-        totalVolume,
-        avgPerActiveDay,
-        bestDayVolume,
-        exerciseBreakdown,
-        chartLabels,
-        chartValues
-      };
-    }
-
-    function renderStatsTab() {
-      const rStats = calculateRoutineStats();
-      const period = state.statsPeriod || 'day';
-      const offset = state.statsOffset || 0;
-      const sStats = computeSportAnalytics(period, offset);
-      const maxBar = Math.max(1, ...sStats.chartValues);
-      const todayStr = getTodayStr();
-
-      const last14Days = [];
-      for (let i = 13; i >= 0; i--) {
-        const dStr = addDays(todayStr, -i);
-        const dt = parseDateLocal(dStr);
-        const prog = getDayRoutineProgress(dStr);
-        last14Days.push({
-          dateStr: dStr,
-          dayNum: dt.getDate(),
-          dayShort: dt.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 2),
-          isDone: prog.isAllDone,
-          isToday: dStr === todayStr
-        });
-      }
-
-      return `
-        <div class="mb-4">
-          <h1 class="text-2xl font-extrabold tracking-tight">Statistiques & Réglages</h1>
-          <p class="text-xs text-slate-500 dark:text-[#94a3b8]">Suis tes streaks matinaux et ton volume sportif.</p>
-        </div>
-
-        <!-- SECTION 1 : STREAKS MORNING ROUTINE + CALENDRIER 14 JOURS -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm mb-5">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-flow-purple dark:text-flow-sky mb-3">☀️ Morning Routine</h2>
-          <div class="grid grid-cols-3 gap-2.5 mb-4">
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/60 dark:border-night-border text-center">
-              <div class="text-lg font-extrabold text-orange-500">🔥 ${rStats.currentStreak} j</div>
-              <div class="text-[10px] font-bold text-slate-500 dark:text-[#94a3b8] mt-0.5">Streak actuel</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/60 dark:border-night-border text-center">
-              <div class="text-lg font-extrabold text-flow-violet">🏆 ${rStats.bestStreak} j</div>
-              <div class="text-[10px] font-bold text-slate-500 dark:text-[#94a3b8] mt-0.5">Record</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/60 dark:border-night-border text-center">
-              <div class="text-lg font-extrabold text-flow-sky">📈 ${rStats.rate7}%</div>
-              <div class="text-[10px] font-bold text-slate-500 dark:text-[#94a3b8] mt-0.5">Sur 7 jours</div>
-            </div>
-          </div>
-
-          <div class="text-[11px] font-bold text-slate-500 dark:text-[#94a3b8] mb-2">14 derniers jours</div>
-          <div class="grid grid-cols-7 gap-1.5">
-            ${last14Days.map(d => `
-              <div class="py-1.5 rounded-xl flex flex-col items-center justify-center border ${
-                d.isDone
-                  ? 'bg-gradient-to-br from-flow-purple to-flow-blue text-white border-transparent shadow-sm'
-                  : d.isToday
-                    ? 'bg-slate-100 dark:bg-night-bg border-flow-sky text-slate-800 dark:text-white'
-                    : 'bg-slate-50 dark:bg-night-bg/60 border-slate-200/60 dark:border-night-border/60 text-slate-400'
-              }">
-                <span class="text-[9px] uppercase font-bold opacity-80">${d.dayShort}</span>
-                <span class="text-xs font-extrabold">${d.dayNum}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- SECTION 2 : STATISTIQUES SPORT COMPLÈTES AVEC NAVIGATION TEMPORELLE -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm mb-5">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-flow-purple dark:text-flow-sky">💪 Statistiques Sport</h2>
-          </div>
-
-          <!-- Sélecteur de période : Jour / Semaine / Mois / Année -->
-          <div class="p-1 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border grid grid-cols-4 gap-1 mb-3">
-            ${[
-              { id: 'day', label: 'Jour' },
-              { id: 'week', label: 'Semaine' },
-              { id: 'month', label: 'Mois' },
-              { id: 'year', label: 'Année' }
-            ].map(p => `
-              <button onclick="setStatsPeriod('${p.id}')" class="py-2 rounded-xl text-xs font-extrabold transition ${
-                period === p.id
-                  ? 'bg-gradient-to-r from-flow-purple to-flow-blue text-white shadow'
-                  : 'text-slate-500 dark:text-[#94a3b8]'
-              }">
-                ${p.label}
-              </button>
-            `).join('')}
-          </div>
-
-          <!-- Barre de navigation temporelle (< Précédent / Suivant >) -->
-          <div class="flex items-center justify-between gap-2 px-2 py-2 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/70 dark:border-night-border mb-4">
-            <button onclick="shiftStatsOffset(-1)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-extrabold active:scale-95">
-              ‹ Préc.
-            </button>
-            <span class="text-xs font-extrabold capitalize text-center truncate">${sStats.subtitle}</span>
-            <button onclick="shiftStatsOffset(1)" ${offset >= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border text-xs font-extrabold disabled:opacity-30 active:scale-95">
-              Suiv. ›
-            </button>
-          </div>
-
-          <!-- 3 Cartes récapitulatives -->
-          <div class="grid grid-cols-3 gap-2 mb-4">
-            <div class="p-3 rounded-2xl bg-gradient-to-br from-flow-purple/15 to-flow-blue/15 border border-flow-purple/30 text-center">
-              <div class="text-lg font-extrabold bg-gradient-to-r from-flow-violet to-flow-sky bg-clip-text text-transparent">
-                ${sStats.totalVolume}
-              </div>
-              <div class="text-[10px] font-bold text-slate-500 dark:text-[#94a3b8] mt-0.5">Total</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border text-center">
-              <div class="text-lg font-extrabold text-slate-800 dark:text-white">
-                ${sStats.avgPerActiveDay}
-              </div>
-              <div class="text-[10px] font-bold text-slate-500 dark:text-[#94a3b8] mt-0.5">Moy. / jour</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200 dark:border-night-border text-center">
-              <div class="text-lg font-extrabold text-flow-sky">
-                ${sStats.bestDayVolume}
-              </div>
-              <div class="text-[10px] font-bold text-slate-500 dark:text-[#94a3b8] mt-0.5">Meilleur jour</div>
-            </div>
-          </div>
-
-          <!-- Graphique en barres -->
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/70 dark:border-night-border mb-4">
-            <div class="h-28 flex items-end justify-between gap-0.5 sm:gap-1 pt-4">
-              ${sStats.chartValues.map(val => {
-                const heightPct = val > 0 ? Math.max(10, Math.round((val / maxBar) * 100)) : 4;
-                const showVal = val > 0 && sStats.chartValues.length <= 18;
-                return `
-                  <div class="flex-1 flex flex-col items-center h-full justify-end">
-                    ${showVal ? `<span class="text-[8px] font-extrabold text-flow-sky mb-1">${val}</span>` : ''}
-                    <div class="w-full rounded-t-sm sm:rounded-t-md transition-all duration-300 ${val > 0 ? 'bg-gradient-to-t from-flow-purple to-flow-sky' : 'bg-slate-200 dark:bg-night-card'}" style="height: ${heightPct}%"></div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            <div class="flex items-center justify-between gap-0.5 sm:gap-1 mt-1.5 border-t border-slate-200/60 dark:border-night-border pt-1.5">
-              ${sStats.chartLabels.map((lbl, i) => {
-                const stepSkip = sStats.chartLabels.length > 20 ? 5 : sStats.chartLabels.length > 14 ? 3 : 1;
-                return `<span class="flex-1 text-center text-[9px] font-bold text-slate-400 ${i % stepSkip !== 0 ? 'opacity-0' : ''}">${lbl}</span>`;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Détail cumulé par exercice -->
-          <div>
-            <div class="text-xs font-bold text-slate-500 dark:text-[#94a3b8] mb-2">Détail par exercice</div>
-            ${sStats.exerciseBreakdown.length === 0 ? `
-              <p class="text-xs text-slate-400 text-center py-2">Aucune série enregistrée sur cette période.</p>
-            ` : `
-              <div class="space-y-2">
-                ${sStats.exerciseBreakdown.map(item => {
-                  const pct = sStats.totalVolume > 0 ? Math.round((item.reps / sStats.totalVolume) * 100) : 0;
-                  return `
-                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-night-bg border border-slate-200/60 dark:border-night-border">
-                      <div class="flex items-center justify-between text-xs mb-1.5">
-                        <span class="font-extrabold flex items-center gap-1.5"><span>${item.icon}</span><span>${escapeHtml(item.name)}</span></span>
-                        <span class="font-extrabold text-flow-sky">${item.reps} ${item.unit} <span class="text-slate-400 font-normal">(${item.sets} séries)</span></span>
-                      </div>
-                      <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-night-card overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-flow-purple to-flow-sky" style="width: ${pct}%"></div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-
-        <!-- SECTION 3 : RÉGLAGES, MODÈLES PAR DÉFAUT & SAUVEGARDE -->
-        <div class="p-4 rounded-3xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-border shadow-sm space-y-4">
-          <h3 class="text-base font-extrabold">⚙️ Réglages & Sauvegarde</h3>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-sm font-bold">Notifications système</div>
-              <div class="text-xs text-slate-500 dark:text-[#94a3b8]">Rappels sport horaires & fin d’étape</div>
-            </div>
-            <button onclick="toggleNotifications()" class="w-12 h-7 rounded-full transition p-1 ${state.settings.notificationsEnabled ? 'bg-gradient-to-r from-flow-purple to-flow-blue' : 'bg-slate-300 dark:bg-slate-700'}">
-              <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.settings.notificationsEnabled ? 'translate-x-5' : ''}"></div>
-            </button>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-sm font-bold">Carillon doux</div>
-              <div class="text-xs text-slate-500 dark:text-[#94a3b8]">Alerte audio discrète</div>
-            </div>
-            <button onclick="toggleSound()" class="w-12 h-7 rounded-full transition p-1 ${state.settings.soundEnabled ? 'bg-gradient-to-r from-flow-purple to-flow-blue' : 'bg-slate-300 dark:bg-slate-700'}">
-              <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.settings.soundEnabled ? 'translate-x-5' : ''}"></div>
-            </button>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-sm font-bold">Thème sombre</div>
-              <div class="text-xs text-slate-500 dark:text-[#94a3b8]">Confort visuel au réveil</div>
-            </div>
-            <button onclick="toggleTheme()" class="w-12 h-7 rounded-full transition p-1 ${state.theme === 'dark' ? 'bg-gradient-to-r from-flow-purple to-flow-blue' : 'bg-slate-300 dark:bg-slate-700'}">
-              <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.theme === 'dark' ? 'translate-x-5' : ''}"></div>
-            </button>
-          </div>
-
-          <button onclick="testNotificationAndSound()" class="w-full py-2.5 rounded-2xl bg-flow-purple/15 text-flow-purple dark:text-flow-sky text-xs font-extrabold active:scale-98">
-            🔔 Tester le son et la notification
-          </button>
-
-          <div class="pt-3 border-t border-slate-100 dark:border-night-border">
-            <button onclick="confirmResetDefaultRoutineTemplates()" class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-extrabold text-flow-violet hover:border-flow-purple transition active:scale-98">
-              🔄 Charger les modèles de routine par défaut
-            </button>
-            <p class="text-[11px] text-slate-400 dark:text-[#94a3b8] mt-1.5 text-center">
-              Restaure uniquement les 4 modèles (Semaine, Rapide, Télétravail, Week-end) sans effacer ton historique sport.
-            </p>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 dark:border-night-border grid grid-cols-2 gap-2.5">
-            <button onclick="openExportModal()" class="py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-extrabold">
-              📤 Exporter JSON
-            </button>
-            <button onclick="openImportModal()" class="py-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-xs font-extrabold">
-              📥 Importer JSON
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function setStatsPeriod(period) {
-      state.statsPeriod = period;
-      state.statsOffset = 0;
-      saveState();
-      render();
-    }
-
-    function shiftStatsOffset(delta) {
-      const next = (state.statsOffset || 0) + delta;
-      if (next > 0) return;
-      state.statsOffset = next;
-      render();
-    }
-
-    function confirmResetDefaultRoutineTemplates() {
-      const html = `
-        <div class="p-5 pb-safe space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold">Charger les modèles par défaut ?</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-          </div>
-          <p class="text-xs text-slate-600 dark:text-[#94a3b8] leading-relaxed">
-            Tes modèles de morning routine seront remplacés par : <strong>Routine Semaine</strong>, <strong>Routine Rapide (Sans cheveux)</strong>, <strong>Télétravail</strong> et <strong>Week-end</strong>. Ton historique sport et tes streaks seront conservés.
-          </p>
-          <div class="flex gap-2">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-night-bg font-bold text-xs text-slate-500">
-              Annuler
-            </button>
-            <button onclick="executeResetDefaultRoutineTemplates()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-xs shadow-lg">
-              Confirmer
-            </button>
-          </div>
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function executeResetDefaultRoutineTemplates() {
-      state.templates = getDefaultTemplates();
-      state.weeklySchedule = getDefaultWeeklySchedule();
-      state.dayOverrides = {};
-      state.guidedStepIndex = 0;
-      closeModal();
-      saveState();
-      render();
-      showToast('Modèles de routine par défaut chargés !', 'success');
-    }
-
-    async function toggleNotifications() {
-      if (!state.settings.notificationsEnabled) {
-        if (!('Notification' in window)) {
-          showToast('Notifications non disponibles sur ce navigateur', 'error');
-          return;
-        }
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') {
-          state.settings.notificationsEnabled = true;
-          showToast('Notifications activées', 'success');
-        } else {
-          state.settings.notificationsEnabled = false;
-          showToast('Permission refusée dans les réglages iOS', 'error');
-        }
-      } else {
-        state.settings.notificationsEnabled = false;
-        showToast('Notifications désactivées');
-      }
-      saveState();
-      render();
-    }
-
-    function toggleSound() {
-      state.settings.soundEnabled = !state.settings.soundEnabled;
-      if (state.settings.soundEnabled) playGentleChime('sport');
-      saveState();
-      render();
-    }
-
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      render();
-    }
-
-    function testNotificationAndSound() {
-      playGentleChime('sport');
-      triggerHapticFeedback();
-      showToast('🔔 Alerte MorningFlow testée avec succès !', 'success');
-      triggerSystemNotification('MorningFlow Sport', 'C’est l’heure de ta série !');
-    }
-
-    /* ==========================================================================
-       11. GESTION DE LA MODALE & IMPORT / EXPORT JSON
-       ========================================================================== */
-    function openModalWithHTML(innerHtml) {
-      const backdrop = document.getElementById('modal-backdrop');
-      const box = document.getElementById('modal-box');
-      box.innerHTML = innerHtml;
-      backdrop.classList.remove('hidden');
-      backdrop.classList.add('flex');
-    }
-
-    function closeModal() {
-      const backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.add('hidden');
-      backdrop.classList.remove('flex');
-    }
-
-    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-backdrop') closeModal();
-    });
-
-    function openExportModal() {
-      const jsonStr = JSON.stringify(state, null, 2);
-      const html = `
-        <div class="p-5 pb-safe space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold">Exporter mes données</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-[#94a3b8]">Copie ce texte pour sauvegarder tes routines, streaks et statistiques sport.</p>
-          <textarea id="export-textarea" readonly rows="6" class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-[11px] font-mono">${escapeHtml(jsonStr)}</textarea>
-          <button onclick="copyExportJSON()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm">
-            📋 Copier la sauvegarde
-          </button>
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function copyExportJSON() {
-      const ta = document.getElementById('export-textarea');
-      ta.select();
-      ta.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Sauvegarde copiée dans le presse-papiers !', 'success');
-      } catch (e) {
-        showToast('Sélectionne et copie le texte manuellement', 'error');
-      }
-    }
-
-    function openImportModal() {
-      const html = `
-        <div class="p-5 pb-safe space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold">Restaurer une sauvegarde</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-night-bg font-bold">✕</button>
-          </div>
-          <textarea id="import-textarea" rows="6" placeholder="Colle ici ton code JSON exporté..." class="w-full p-3 rounded-2xl bg-slate-100 dark:bg-night-bg border border-slate-200 dark:border-night-border text-[11px] font-mono"></textarea>
-          <button onclick="confirmImportJSON()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-flow-purple to-flow-blue text-white font-extrabold text-sm">
-            Restaurer mes données
-          </button>
-        </div>
-      `;
-      openModalWithHTML(html);
-    }
-
-    function confirmImportJSON() {
-      const raw = (document.getElementById('import-textarea').value || '').trim();
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.templates || !Array.isArray(parsed.templates)) throw new Error('Format invalide');
-        state = { ...state, ...parsed };
-        saveState();
-        closeModal();
-        render();
-        showToast('Données restaurées avec succès !', 'success');
-      } catch (e) {
-        showToast('Fichier JSON invalide', 'error');
-      }
-    }
-
-    /* ==========================================================================
-       12. INITIALISATION AU CHARGEMENT
-       ========================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      render();
-      startSportTicker();
-    });
-  </script>
-</body>
-</html>
+    function updateSportProgramField(idx, field, val) {
+<!-- ... existing code ... -->
